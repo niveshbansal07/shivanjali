@@ -1,0 +1,41 @@
+{
+  "brandName": "Shivanjali Wellness",
+  "positioning": "Unisex Salon & Wellness Centre",
+  "branch": "Iscon Branch",
+  "url": "https://shivanjaliwellness.com",
+  "locale": "en_IN",
+  "language": "en",
+  "logo": {
+    "status": "OFFICIAL_LOGO_INTEGRATED",
+    "src": "/assets/images/shivanjali-wellness-logo.jpg",
+    "webpSrc": "/assets/images/webp/shivanjali-wellness-logo.webp",
+    "alt": "Shivanjali Wellness — Thriving Beauty, Revive The Real YOU",
+    "width": 841,
+    "height": 281,
+    "tagline": "Thriving Beauty, Revive The Real YOU",
+    "recommendedMaxHeightPx": 48,
+    "favicon": {
+      "status": "OFFICIAL_EMBLEM_FAVICON",
+      "src": "/assets/images/favicon.png",
+      "appleTouchIcon": "/assets/images/apple-touch-icon.png"
+    }
+  },
+  "designTokens": {
+    "colorsStatus": "OFFICIAL_LOGO_COLORS_IMPLEMENTED",
+    "typographyStatus": "EDITORIAL_TYPOGRAPHY_IMPLEMENTED",
+    "brandColors": {
+      "royalPurple": "#803090",
+      "vibrantRed": "#E03830",
+      "berryPink": "#C03858",
+      "deepCoralRed": "#D03848",
+      "white": "#FFFFFF"
+    }
+  },
+  "seo": {
+    "canonicalHost": "https://shivanjaliwellness.com",
+    "trailingSlash": true,
+    "titleSeparator": " | ",
+    "defaultOgImage": "/assets/images/hero-female-portrait.jpg"
+  },
+  "pricingDataStatus": "IMPORTED"
+}

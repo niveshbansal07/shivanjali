@@ -1,0 +1,47 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand-col">
+        <a class="site-footer__logo-link" href="/" aria-label="Shivanjali Wellness Home">
+          <picture>
+            <source srcset="/assets/images/webp/shivanjali-wellness-logo.webp" type="image/webp">
+            <img
+              class="site-footer__logo"
+              src="/assets/images/shivanjali-wellness-logo.jpg"
+              alt="Shivanjali Wellness — Thriving Beauty, Revive The Real YOU"
+              width="841"
+              height="281"
+              loading="lazy"
+              decoding="async"
+            >
+          </picture>
+        </a>
+        <p class="site-footer__tagline" data-bind="brandTagline">Unisex Salon &amp; Wellness Centre — Iscon Branch</p>
+        <p class="site-footer__note">
+          Unisex salon, hair care, facial &amp; skin treatments, bridal &amp; editorial makeup, and spa wellness in Bhavnagar.
+        </p>
+        <div class="site-footer__cta">
+          <a class="btn btn--gradient btn--sm" href="/contact/">Book Appointment</a>
+        </div>
+      </div>
+      <div>
+        <p class="site-footer__heading">Services</p>
+        <ul class="site-footer__links" data-bind-nav="footerServices"></ul>
+      </div>
+      <div>
+        <p class="site-footer__heading">Explore</p>
+        <ul class="site-footer__links" data-bind-nav="footerCompany"></ul>
+      </div>
+      <div>
+        <p class="site-footer__heading">Iscon Branch</p>
+        <div data-component="contact-block"></div>
+        <p class="site-footer__heading site-footer__heading--spaced">Follow</p>
+        <ul class="site-footer__social" data-bind-social></ul>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p>&copy; <span data-bind="year"></span> <span data-bind="brandName">Shivanjali Wellness</span>. All rights reserved.</p>
+      <a class="back-to-top" href="#top" data-back-to-top aria-label="Back to top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>

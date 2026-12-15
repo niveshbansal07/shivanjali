@@ -1,0 +1,92 @@
+{
+  "status": "IMPORTED",
+  "source": "main.xlsx",
+  "currency": "INR",
+  "currencySymbol": "₹",
+  "lastUpdated": "2026-12-14",
+  "items": [
+    {
+      "id": "pkg-be-the-bride-package",
+      "name": "Be the Bride Package",
+      "sourceCategory": "Packages",
+      "subcategory": "Bridal & Groom Packages",
+      "includedServices": [
+        "Hair: Trim & Deep Conditioning/Hair Ritual (Medium hair)",
+        "Full Body Waxing",
+        "Full Body Bleach",
+        "Basic Clean Up",
+        "Balinese Facial",
+        "Jewel Range Facial",
+        "Aroma Massage with Body Buff",
+        "Threading",
+        "Aroma Manicure",
+        "Aroma Pedicure",
+        "Signature Manicure",
+        "Signature Pedicure",
+        "Light Make-Up ×1",
+        "Evening Make-Up ×1",
+        "Bridal Make-Up ×1"
+      ],
+      "price": 41499,
+      "priceBasis": "Package price",
+      "validity": null,
+      "terms": null,
+      "notes": "Hair: Trim & Deep Conditioning/Hair Ritual (Medium hair); Full Body Waxing; Full Body Bleach; Basic Clean Up; Balinese Facial; Jewel Range Facial; Aroma Massage with Body Buff; Threading; Aroma Manicure; Aroma Pedicure; Signature Manicure; Signature Pedicure; Light Make-Up ×1; Evening Make-Up ×1; Bridal Make-Up ×1.",
+      "status": "active",
+      "isActive": true
+    },
+    {
+      "id": "pkg-pre-air-brush-bridal-package",
+      "name": "Pre-Air Brush Bridal Package",
+      "sourceCategory": "Packages",
+      "subcategory": "Bridal & Groom Packages",
+      "includedServices": [
+        "Hair: Trim & Deep Conditioning/Hair Ritual (Medium hair)",
+        "Full Body Waxing",
+        "Full Body Bleach",
+        "Balinese Facial",
+        "Jewel Range Facial",
+        "Swedish Massage with Body Buff and Body Wrap",
+        "Threading or Peel-Off Wax",
+        "Aroma Manicure",
+        "Aroma Pedicure",
+        "Signature Manicure",
+        "Signature Pedicure",
+        "Light Make-Up ×1",
+        "Evening Make-Up ×1",
+        "Bridal Make-Up ×1"
+      ],
+      "price": 49499,
+      "priceBasis": "Package price",
+      "validity": null,
+      "terms": null,
+      "notes": "Hair: Trim & Deep Conditioning/Hair Ritual (Medium hair); Full Body Waxing; Full Body Bleach; Balinese Facial; Jewel Range Facial; Swedish Massage with Body Buff and Body Wrap; Threading or Peel-Off Wax; Aroma Manicure; Aroma Pedicure; Signature Manicure; Signature Pedicure; Light Make-Up ×1; Evening Make-Up ×1; Bridal Make-Up ×1.",
+      "status": "active",
+      "isActive": true
+    },
+    {
+      "id": "pkg-the-graceful-groom-package",
+      "name": "The Graceful Groom Package",
+      "sourceCategory": "Packages",
+      "subcategory": "Bridal & Groom Packages",
+      "includedServices": [
+        "Cut/Normal Hair Ritual",
+        "Swedish Massage with Body Buff and Body Wrap",
+        "Fruit Facial",
+        "Jewel Range Facial",
+        "Face & Neck Protein Bleach",
+        "Signature Manicure",
+        "Signature Pedicure",
+        "Premium Groom Make-Up"
+      ],
+      "price": 15999,
+      "priceBasis": "Package price",
+      "validity": null,
+      "terms": null,
+      "notes": "Cut/Normal Hair Ritual; Swedish Massage with Body Buff and Body Wrap; Fruit Facial; Jewel Range Facial; Face & Neck Protein Bleach; Signature Manicure; Signature Pedicure; Premium Groom Make-Up.",
+      "status": "active",
+      "isActive": true
+    }
+  ],
+  "offers": []
+}

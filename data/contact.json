@@ -1,0 +1,41 @@
+{
+  "branch": "Iscon Branch",
+  "address": {
+    "venue": "Iscon The Fern Resort & Spa",
+    "landmark": "Near Sunderawas Bungalow",
+    "area": "Boltalav, Jewels Circle",
+    "city": "Bhavnagar",
+    "state": "Gujarat",
+    "postalCode": "364003",
+    "country": "India",
+    "countryCode": "IN",
+    "full": "Iscon The Fern Resort & Spa, Near Sunderawas Bungalow, Boltalav, Jewels Circle, Bhavnagar, Gujarat 364003, India"
+  },
+  "phones": [
+    {
+      "label": "Mobile 1",
+      "display": "+91 9726849191",
+      "href": "tel:+919726849191"
+    },
+    {
+      "label": "Mobile 2",
+      "display": "+91 7434905000",
+      "href": "tel:+917434905000"
+    },
+    {
+      "label": "Landline",
+      "display": "02786640400",
+      "href": "tel:02786640400"
+    }
+  ],
+  "email": "shivanjaliwellness@gmail.com",
+  "googleMapsUrl": "https://www.google.com/maps/search/Shivanjali+Wellness,+Iscon+The+Fern+Resort+%26+Spa+Near+Sunderawas+Bunglow,+Boltalav+Jewels+Circle+Bhavnagar+364003+Gujarat/@21.751588,72.124754,15z?hl=en-GB",
+  "whatsapp": {
+    "status": "PENDING_CONFIRMATION",
+    "number": null
+  },
+  "hours": {
+    "status": "PENDING_CONFIRMATION",
+    "schedule": []
+  }
+}
