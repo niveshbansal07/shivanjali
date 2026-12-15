@@ -1,0 +1,68 @@
+{
+  "status": "PROPOSED_PENDING_FULL_INVENTORY_VERIFICATION",
+  "implemented": false,
+  "canonicalOrigin": "https://shivanjaliwellness.com",
+  "notes": [
+    "Do not deploy or apply redirect rules until Search Console / hosting URL inventory is verified.",
+    "Observed legacy URLs below come strictly from the Phase 01 live site audit."
+  ],
+  "ruleSchema": {
+    "from": "/legacy-path/",
+    "to": "/new-canonical-path/",
+    "status": 301,
+    "disposition": "preserve | redirect | consolidate | retire_410",
+    "verifiedInSearchConsole": false
+  },
+  "activeRules": [],
+  "proposedCandidates": {
+    "preserveAsIs": [
+      { "from": "/", "to": "/", "status": 200, "disposition": "preserve", "verifiedInSearchConsole": false },
+      { "from": "/packages/", "to": "/packages/", "status": 200, "disposition": "preserve", "verifiedInSearchConsole": false }
+    ],
+    "redirectToCanonical": [
+      { "from": "/about-us/", "to": "/about/", "status": 301, "disposition": "redirect", "verifiedInSearchConsole": false },
+      { "from": "/contact-us/", "to": "/contact/", "status": 301, "disposition": "redirect", "verifiedInSearchConsole": false },
+      { "from": "/salon-treat-for-her/", "to": "/ladies-salon/", "status": 301, "disposition": "redirect", "verifiedInSearchConsole": false },
+      { "from": "/beauty-treat/", "to": "/ladies-salon/", "status": 301, "disposition": "consolidate", "verifiedInSearchConsole": false },
+      { "from": "/treat-for-your-hand-and-feet/", "to": "/ladies-salon/", "status": 301, "disposition": "consolidate", "verifiedInSearchConsole": false },
+      { "from": "/salon-treat-for-him/", "to": "/mens-salon/", "status": 301, "disposition": "redirect", "verifiedInSearchConsole": false },
+      { "from": "/make-up-treat/", "to": "/makeup/", "status": 301, "disposition": "redirect", "verifiedInSearchConsole": false },
+      { "from": "/restoring-your-skin/", "to": "/facial/", "status": 301, "disposition": "redirect", "verifiedInSearchConsole": false },
+      { "from": "/scalp-hair-treat/", "to": "/hair-treatment/", "status": 301, "disposition": "redirect", "verifiedInSearchConsole": false },
+      { "from": "/wellness-experience/", "to": "/spa-wellness/", "status": 301, "disposition": "consolidate", "verifiedInSearchConsole": false },
+      { "from": "/traditional-ayurvedic-therapy/", "to": "/spa-wellness/", "status": 301, "disposition": "consolidate", "verifiedInSearchConsole": false },
+      { "from": "/gift-cards/", "to": "/membership/", "status": 301, "disposition": "consolidate", "verifiedInSearchConsole": false },
+      { "from": "/little-angles-spa-salon/", "to": "/services/", "status": 301, "disposition": "consolidate", "verifiedInSearchConsole": false },
+      { "from": "/offers/", "to": "/packages/", "status": 301, "disposition": "consolidate", "verifiedInSearchConsole": false },
+      { "from": "/coupons/", "to": "/packages/", "status": 301, "disposition": "consolidate", "verifiedInSearchConsole": false }
+    ],
+    "requiresInvestigation": [
+      {
+        "pattern": "/best-<service>-in-<locality>-bhavnagar-gujarat/",
+        "observedCount": 65,
+        "recommendedTargetByService": {
+          "best-korean-glass-facial-in-*": "/facial/",
+          "best-hydra-facial-in-*": "/facial/",
+          "best-nenoplatia-hair-treatment-in-*": "/hair-treatment/",
+          "best-keratin-hair-treatment-in-*": "/hair-treatment/",
+          "best-bridal-makeup-in-*": "/bridal-makeup/"
+        },
+        "disposition": "consolidate_301_after_gsc_traffic_check",
+        "verifiedInSearchConsole": false
+      },
+      {
+        "pattern": "WordPress attachment pages (attachment-sitemap.xml)",
+        "observedCount": 115,
+        "disposition": "retire_or_redirect_after_gsc_check",
+        "verifiedInSearchConsole": false
+      }
+    ],
+    "doNotMigrate": [
+      { "from": "/sample-page/", "recommendedStatus": 410, "reason": "Default WordPress boilerplate" },
+      { "from": "/best-service-in-location-city/", "recommendedStatus": 410, "reason": "Unpopulated SEO template with literal tokens" },
+      { "from": "/2022/03/03/hello-world/", "recommendedStatus": 410, "reason": "Default WordPress post with dummy sidebar data" },
+      { "from": "/author/nitish/", "recommendedStatus": 410, "reason": "WordPress author archive" },
+      { "pattern": "Empty /category/* and /tag/* archives (11 observed)", "recommendedStatus": 410, "reason": "Empty taxonomy archives" }
+    ]
+  }
+}
