@@ -250,7 +250,12 @@ function main() {
   const packageHtml = fs.readFileSync(path.join(DIST_DIR, "packages", "index.html"), "utf8");
   const membershipHtml = fs.readFileSync(path.join(DIST_DIR, "membership", "index.html"), "utf8");
   const activeServices = svc.items.filter((item) => item.isActive);
-  if ((servicesHtml.match(/class="pricing-row__name"/g) || []).length !== activeServices.length) issues.push("Initial services HTML does not contain every active service record");
+  const serviceFragments = activeServices.map((item) => `pricing-${String(item.id).replace(/[^a-z0-9_-]/gi, "-")}`);
+  if (serviceFragments.some((fragment) => !servicesHtml.includes(`id="${fragment}"`)) || new Set(serviceFragments).size !== activeServices.length) issues.push("Initial services HTML does not contain one stable pricing anchor for every active service record");
+  if (!/<table\b[^>]*class="pricing-table"/i.test(servicesHtml)) issues.push("Initial services HTML is missing semantic pricing tables");
+  if (/<a\b[^>]*class="pricing-enquiry"[^>]*>Call to enquire/i.test(servicesHtml)) issues.push("Initial service pricing contains individual enquiry links");
+  const pricingSectionIds = [...servicesHtml.matchAll(/id="(pricing-subcategory-[^"]+)"/g)].map(([, id]) => id);
+  if (new Set(pricingSectionIds).size !== pricingSectionIds.length) issues.push("Initial services HTML contains duplicate pricing subcategory IDs");
   for (const item of activeServices) if (!servicesHtml.includes(item.name.replaceAll("&", "&amp;").replaceAll("'", "&#39;"))) { issues.push(`Service missing from initial production HTML: ${item.name}`); break; }
   const servicesJsonLd = [...servicesHtml.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)]
     .map(([, source]) => JSON.parse(source))

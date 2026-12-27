@@ -678,7 +678,7 @@
 .reviews-section { overflow: hidden; background: var(--color-bg-surface); }
 .reviews-section__header { display: grid; justify-items: center; width: 100%; max-width: 50rem; margin: 0 auto var(--space-6); text-align: center; }
 .reviews-section__header > * { width: 100%; margin-inline: auto; text-align: center; }
-.reviews-viewport { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-inline: contain; }
+.reviews-viewport { width: 100%; min-width: 0; overflow: hidden; scrollbar-width: none; overscroll-behavior-inline: contain; }
 .reviews-viewport::-webkit-scrollbar { display: none; }
 .reviews-track { display: flex; width: max-content; animation: reviews-drift var(--reviews-duration, 60s) linear infinite; will-change: transform; }
 .reviews-track--paused { animation-play-state: paused; }
@@ -707,6 +707,36 @@
 .reviews-source { margin-top: .35rem; color: var(--color-text-muted); text-align: center; font-size: var(--text-xs); }
 .reviews-google-cta { display: table; margin: .65rem auto 0; }
 @keyframes reviews-drift { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+/* Compact, semantic salon rate cards */
+.pricing-groups, .catalogue-blocks { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); min-width: 0; }
+.pricing-subcategory { min-width: 0; scroll-margin-top: 6rem; }
+.pricing-subcategory__title { margin: 0 0 .65rem; color: var(--color-brand-purple); font-size: clamp(1.15rem, 2vw, 1.45rem); text-align: center; }
+.pricing-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; border: 1px solid var(--color-border, #e7e1e9); border-radius: .65rem; background: #fff; }
+.pricing-table { width: 100%; border-collapse: collapse; table-layout: auto; color: var(--color-text-primary); font-size: .94rem; line-height: 1.45; }
+.pricing-table th, .pricing-table td { padding: .72rem .85rem; border-bottom: 1px solid #eee9f0; vertical-align: middle; text-align: left; }
+.pricing-table thead th { color: #fff; background: var(--color-brand-purple); font-weight: 700; }
+.pricing-table tbody tr:nth-child(even) { background: #faf8fb; }
+.pricing-table tbody tr:last-child > * { border-bottom: 0; }
+.pricing-table tbody th { min-width: 9rem; font-weight: 600; overflow-wrap: anywhere; }
+.pricing-table__detail { color: var(--color-text-secondary); font-size: .88rem; }
+.pricing-table__price { text-align: right !important; white-space: nowrap; font-weight: 700; color: var(--color-brand-purple); }
+.pricing-table__note { display: block; margin-top: .2rem; white-space: normal; font-size: .76rem; line-height: 1.35; font-weight: 400; color: var(--color-text-secondary); }
+.pricing-category { scroll-margin-top: 6rem; min-width: 0; }
+.pricing-category__title { margin: 0 0 1rem; text-align: center; color: var(--color-brand-purple); }
+.catalogue-category__head { justify-content: center; text-align: center; }
+.catalogue-category__head > a { margin-inline-start: 0; }
+.inner-hero__grid--pricing { grid-template-columns: minmax(0, 1fr) !important; }
+.inner-hero__grid--pricing > div { max-width: 58rem; }
+.pricing-category__action { margin: .75rem 0 0; text-align: center; }
+.catalogue-controls { min-width: 0; }
+.catalogue-filters { max-width: 100%; overflow-x: auto; }
+@media (max-width: 40rem) {
+  .pricing-table { font-size: .86rem; }
+  .pricing-table th, .pricing-table td { padding: .62rem .58rem; }
+  .pricing-table tbody th { min-width: 7.5rem; }
+  .pricing-table__note { max-width: 14rem; }
+}
 @media (max-width: 700px) { .review-card { flex-basis: min(82vw, 21rem); } }
 @media (prefers-reduced-motion: reduce) { .reviews-track { animation: none; } }
 

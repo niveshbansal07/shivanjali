@@ -70,17 +70,79 @@ function serviceFragmentId(item) {
 
 const inr = (value) => typeof value === "number" ? `₹${new Intl.NumberFormat("en-IN").format(value)}` : "Price on request";
 
-function serviceRows(items, headingTag = "h3") {
+function pricingTable(items, subcategory, headingTag = "h3", categoryKey = "services") {
+  const idFor = (item) => serviceFragmentId(item);
+  const labelFor = (item) => [item.variant, item.durationMinutes ? `${item.durationMinutes} min` : item.durationLabel, item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : ""].filter(Boolean).join(" · ");
+  const pivotNames = new Map();
+  for (const item of items) {
+    if (!item.variant) continue;
+    if (!pivotNames.has(item.name)) pivotNames.set(item.name, []);
+    pivotNames.get(item.name).push(item);
+  }
+  const variants = [...new Set(items.map((item) => item.variant).filter(Boolean))];
+  const pivot = variants.length >= 2 && variants.length <= 5 && [...pivotNames.values()].length > 0
+    && [...pivotNames.values()].every((rows) => rows.length === variants.length && new Set(rows.map((row) => row.variant)).size === variants.length)
+    && [...pivotNames.keys()].length * variants.length === items.length;
+  const rows = pivot
+    ? [...pivotNames].map(([name, options]) => `<tr><th scope="row">${escapeHtml(name)}</th>${variants.map((variant) => { const item = options.find((option) => option.variant === variant); const detail = [item.durationMinutes ? `${item.durationMinutes} min` : item.durationLabel, item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : "", item.priceNote].filter(Boolean).join(" · "); return `<td class="pricing-table__price"><span id="${idFor(item)}">${inr(item.price)}</span>${detail ? `<small class="pricing-table__note">${escapeHtml(detail)}</small>` : ""}</td>`; }).join("")}</tr>`).join("")
+    : items.map((item) => {
+      const detail = labelFor(item);
+      return `<tr id="${idFor(item)}"><th scope="row">${escapeHtml(item.name)}${item.priceNote ? `<small class="pricing-table__note">${escapeHtml(item.priceNote)}</small>` : ""}</th>${detail ? `<td class="pricing-table__detail">${escapeHtml(detail)}</td>` : ""}<td class="pricing-table__price">${inr(item.price)}</td></tr>`;
+    }).join("");
+  const headers = pivot
+    ? `<th scope="col">Service</th>${variants.map((variant) => `<th scope="col" class="pricing-table__price">${escapeHtml(variant)}</th>`).join("")}`
+    : `<th scope="col">Service</th>${items.some((item) => labelFor(item)) ? `<th scope="col">Details</th>` : ""}<th scope="col" class="pricing-table__price">Price</th>`;
+  const anchor = `pricing-subcategory-${categoryKey}-${String(subcategory).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${idFor(items[0])}`;
+  return `<section class="pricing-subcategory" id="${anchor}"><${headingTag} class="pricing-subcategory__title">${escapeHtml(subcategory)}</${headingTag}><div class="pricing-table-wrap"><table class="pricing-table"><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+
+function serviceRows(items, headingTag = "h3", categoryKey = "services") {
   const groups = new Map();
   for (const item of items) {
     const key = item.subcategory || item.sourceCategory || "Services";
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(item);
   }
-  return [...groups].map(([name, rows]) => `<section class="pricing-group"><${headingTag} class="pricing-group__title">${escapeHtml(name)}</${headingTag}><ul class="pricing-list">${rows.map((item) => {
-    const detail = [item.variant, item.durationMinutes ? `${item.durationMinutes} min` : item.durationLabel, item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : ""].filter(Boolean).join(" · ");
-    return `<li id="${serviceFragmentId(item)}" class="pricing-row"><div class="pricing-row__info"><span class="pricing-row__name">${escapeHtml(item.name)}</span>${detail ? `<p class="pricing-row__meta">${escapeHtml(detail)}</p>` : ""}${item.description ? `<p class="pricing-row__note">${escapeHtml(item.description)}</p>` : ""}</div><div class="pricing-row__price"><span class="pricing-row__amount">${inr(item.price)}</span><a class="pricing-enquiry" href="${escapeHtml(item.enquiryHref || "/contact/")}">Call to enquire</a></div></li>`;
-  }).join("")}</ul></section>`).join("");
+  return [...groups].map(([name, rows]) => pricingTable(rows, name, headingTag, categoryKey)).join("");
+}
+
+function sectionRange(html, marker, from = 0) {
+  const markerRe = /<section\b[^>]*>/gi;
+  markerRe.lastIndex = from;
+  let markerMatch;
+  let openStart = -1;
+  while ((markerMatch = markerRe.exec(html))) {
+    if (markerMatch[0].includes(marker)) { openStart = markerMatch.index; break; }
+  }
+  if (openStart < 0) return null;
+  const tokenRe = /<section\b[^>]*>|<\/section\s*>/gi;
+  tokenRe.lastIndex = openStart;
+  let depth = 0;
+  let match;
+  while ((match = tokenRe.exec(html))) {
+    if (/^<section\b/i.test(match[0])) depth += 1;
+    else depth -= 1;
+    if (depth === 0) return { start: openStart, end: tokenRe.lastIndex };
+  }
+  return null;
+}
+
+function simplifyPricingPage(html, isServicesPage = false) {
+  const hero = sectionRange(html, "inner-hero");
+  const pricingMarker = isServicesPage ? 'id="price-catalogue"' : 'id="service-menu"';
+  const price = sectionRange(html, pricingMarker);
+  if (!hero || !price || price.start <= hero.end) return html;
+  html = `${html.slice(0, hero.end)}\n\n${html.slice(price.start)}`;
+  const simplifiedHero = sectionRange(html, "inner-hero");
+  if (simplifiedHero) {
+    let heroMarkup = html.slice(simplifiedHero.start, simplifiedHero.end);
+    heroMarkup = heroMarkup.replace(/<figure\b[^>]*class="[^"]*inner-hero__media[^"]*"[^>]*>[\s\S]*?<\/figure>/i, "");
+    heroMarkup = heroMarkup.replace(/<p\b[^>]*class="[^"]*inner-hero__lead[^"]*"[^>]*>[\s\S]*?<\/p>/i, "");
+    heroMarkup = heroMarkup.replace(/<div\b[^>]*class="[^"]*inner-hero__actions[^"]*"[^>]*>[\s\S]*?<\/div>/i, "");
+    heroMarkup = heroMarkup.replace("inner-hero__grid", "inner-hero__grid inner-hero__grid--pricing");
+    html = `${html.slice(0, simplifiedHero.start)}${heroMarkup}${html.slice(simplifiedHero.end)}`;
+  }
+  return html;
 }
 
 function addServiceOfferStructuredData(html, services, route) {
@@ -128,12 +190,13 @@ function generateStaticPricing() {
     const file = path.join(DIST_DIR, dir, "index.html");
     if (!fs.existsSync(file)) continue;
     let html = fs.readFileSync(file, "utf8");
-    html = html.replace(/<div\s+data-pricing-category="([^"]+)"[^>]*>[\s\S]*?<\/div>/, (_all, category) => `<div data-pricing-category="${category}">${serviceRows(services.items.filter((item) => item.isActive && item.categoryId === category))}</div>`);
+    if (dir === "services" || categories.some((entry) => entry.url === `/${dir}/`)) html = simplifyPricingPage(html, dir === "services");
+    html = html.replace(/<div\s+data-pricing-category="([^"]+)"[^>]*>[\s\S]*?<\/div>/, (_all, category) => `<div data-pricing-category="${category}">${serviceRows(services.items.filter((item) => item.isActive && item.categoryId === category), "h3", category)}</div>`);
     if (dir === "services") {
       const catalogue = categories.map((category) => {
         const items = services.items.filter((item) => item.isActive && item.categoryId === category.id);
         if (!items.length) return "";
-        return `<section class="pricing-category" id="catalogue-${escapeHtml(category.id)}"><h3 class="pricing-category__title">${escapeHtml(category.name)}</h3>${serviceRows(items, "h4")}</section>`;
+        return `<section class="pricing-category" id="catalogue-${escapeHtml(category.id)}"><h3 class="pricing-category__title">${escapeHtml(category.name)}</h3>${serviceRows(items, "h4", category.id)}<p class="pricing-category__action"><a class="btn btn--gradient btn--sm" href="${escapeHtml(phoneHref)}">Enquire about ${escapeHtml(category.name)}</a></p></section>`;
       }).join("");
       html = html.replace(/<div\s+data-pricing-catalogue[^>]*>[\s\S]*?<\/div>/, `<div data-pricing-catalogue>${catalogue}</div>`);
     }
@@ -267,6 +330,11 @@ function main() {
   generateStaticReviews();
   generateStaticLocations();
 
+  for (const file of walkHtmlFiles(DIST_DIR)) {
+    const html = fs.readFileSync(file, "utf8");
+    fs.writeFileSync(file, html.replace(/[ \t]+(?=\r?$)/gm, ""));
+  }
+
   if (stats.missing.length > 0) {
     console.error("[ERROR] Missing required production files:", stats.missing.join(", "));
     process.exitCode = 1;
@@ -281,6 +349,16 @@ function main() {
 
   const kb = (stats.bytes / 1024).toFixed(1);
   console.log(`[DIST READY] Built ${DIST_DIR} (${stats.files} clean production files, ${kb} KB total, 0 localhost refs).`);
+}
+
+function walkHtmlFiles(dir) {
+  const files = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...walkHtmlFiles(full));
+    else if (entry.isFile() && path.extname(entry.name).toLowerCase() === ".html") files.push(full);
+  }
+  return files;
 }
 
 main();

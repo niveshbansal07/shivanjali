@@ -204,7 +204,8 @@
     if (!root) return;
     const track = root.querySelector("[data-reviews-track]");
     const toggle = root.querySelector("[data-reviews-toggle]");
-    const group = track.querySelector(".reviews-track__group");
+    const group = track?.querySelector(".reviews-track__group");
+    if (!track || !toggle || !group) return;
     const setDuration = () => {
       const pixelsPerSecond = 40;
       const width = group.getBoundingClientRect().width;
@@ -212,6 +213,7 @@
     };
     setDuration();
     window.addEventListener("resize", setDuration, { passive: true });
+    if ("ResizeObserver" in window) new ResizeObserver(setDuration).observe(group);
     const setPaused = (paused) => {
       track.classList.toggle("reviews-track--paused", paused);
       toggle.setAttribute("aria-pressed", String(paused));

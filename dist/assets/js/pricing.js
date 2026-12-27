@@ -61,40 +61,12 @@
     container.replaceChildren(box);
   }
 
-  function buildServiceRow(item) {
-    const row = el("li", "pricing-row");
-    row.id = `pricing-${String(item.id).replace(/[^a-z0-9_-]/gi, "-")}`;
+  function serviceAnchor(item) {
+    return `pricing-${String(item.id).replace(/[^a-z0-9_-]/gi, "-")}`;
+  }
 
-    const info = el("div", "pricing-row__info");
-    const titleWrap = el("div", "pricing-row__heading");
-    titleWrap.appendChild(el("span", "pricing-row__name", item.name));
-    if (item.variant) {
-      titleWrap.appendChild(el("span", "pricing-row__variant", item.variant));
-    }
-    info.appendChild(titleWrap);
-
-    const metaParts = [];
-    if (item.durationMinutes) {
-      metaParts.push(`${item.durationMinutes} min`);
-    } else if (item.durationLabel && /^not clearly specified$/i.test(item.durationLabel)) {
-      metaParts.push("Duration confirmed at consultation");
-    }
-    if (item.priceBasis && item.priceBasis !== "Per service") {
-      metaParts.push(item.priceBasis);
-    }
-
-    if (metaParts.length > 0) {
-      info.appendChild(el("p", "pricing-row__meta", metaParts.join(" · ")));
-    }
-    if (item.description) {
-      info.appendChild(el("p", "pricing-row__note", item.description));
-    }
-
-    const price = el("div", "pricing-row__price");
-    price.appendChild(el("span", "pricing-row__amount", formatInr(item.price) || "Price on request"));
-    price.appendChild(enquiryLink(item.name, item.variant, item.price, item.durationMinutes));
-    row.append(info, price);
-    return row;
+  function itemDetails(item) {
+    return [item.variant, item.durationMinutes ? `${item.durationMinutes} min` : item.durationLabel, item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : ""].filter(Boolean).join(" · ");
   }
 
   function groupBySubcategory(items) {
@@ -107,27 +79,75 @@
     return Array.from(map.entries());
   }
 
-  function renderSubcategoryGroups(container, items) {
+  function renderSubcategoryGroups(container, items, headingTag = "h3") {
     const groups = groupBySubcategory(items);
     const wrap = el("div", "pricing-groups");
 
     groups.forEach(([subName, subItems]) => {
-      const card = el("section", "pricing-group");
-      const head = el("div", "pricing-group__head");
-      head.appendChild(el("h3", "pricing-group__title", subName));
-      head.appendChild(
-        el(
-          "span",
-          "pricing-group__count",
-          `${subItems.length} ${subItems.length === 1 ? "option" : "options"}`
-        )
-      );
-      card.appendChild(head);
-
-      const list = el("ul", "pricing-list");
-      subItems.forEach((item) => list.appendChild(buildServiceRow(item)));
-      card.appendChild(list);
-      wrap.appendChild(card);
+      const section = el("section", "pricing-subcategory");
+      const categoryKey = subItems[0]?.categoryId || "services";
+      section.id = `pricing-subcategory-${categoryKey}-${subName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${serviceAnchor(subItems[0])}`;
+      section.appendChild(el(headingTag, "pricing-subcategory__title", subName));
+      const tableWrap = el("div", "pricing-table-wrap");
+      const table = el("table", "pricing-table");
+      const makeHeader = (label, className = "", scope = "col") => {
+        const cell = el("th", className, label);
+        cell.scope = scope;
+        return cell;
+      };
+      const variants = [...new Set(subItems.map((item) => item.variant).filter(Boolean))];
+      const byName = new Map();
+      subItems.forEach((item) => {
+        if (!item.variant) return;
+        if (!byName.has(item.name)) byName.set(item.name, []);
+        byName.get(item.name).push(item);
+      });
+      const pivot = variants.length >= 2 && variants.length <= 5 && byName.size > 0
+        && [...byName.values()].every((rows) => rows.length === variants.length && new Set(rows.map((row) => row.variant)).size === variants.length)
+        && byName.size * variants.length === subItems.length;
+      const head = el("thead");
+      const headRow = el("tr");
+      headRow.appendChild(makeHeader("Service"));
+      if (pivot) variants.forEach((variant) => headRow.appendChild(makeHeader(variant, "pricing-table__price")));
+      else {
+        if (subItems.some((item) => itemDetails(item))) headRow.appendChild(makeHeader("Details"));
+        headRow.appendChild(makeHeader("Price", "pricing-table__price"));
+      }
+      head.appendChild(headRow);
+      const body = el("tbody");
+      const addPriceCell = (row, item) => {
+        const cell = el("td", "pricing-table__price");
+        const amount = el("span", "", formatInr(item.price) || "Price on request");
+        amount.id = serviceAnchor(item);
+        cell.appendChild(amount);
+        const detail = [item.durationMinutes ? `${item.durationMinutes} min` : item.durationLabel, item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : "", item.priceNote].filter(Boolean).join(" · ");
+        if (detail) cell.appendChild(el("small", "pricing-table__note", detail));
+        row.appendChild(cell);
+      };
+      if (pivot) {
+        byName.forEach((options, name) => {
+          const row = el("tr");
+          row.appendChild(makeHeader(name, "", "row"));
+          variants.forEach((variant) => addPriceCell(row, options.find((item) => item.variant === variant)));
+          body.appendChild(row);
+        });
+      } else {
+        subItems.forEach((item) => {
+          const row = el("tr");
+          row.id = serviceAnchor(item);
+          const service = makeHeader(item.name, "", "row");
+          if (item.priceNote) service.appendChild(el("small", "pricing-table__note", item.priceNote));
+          row.appendChild(service);
+          if (subItems.some((entry) => itemDetails(entry))) row.appendChild(el("td", "pricing-table__detail", itemDetails(item) || "—"));
+          const priceCell = el("td", "pricing-table__price", formatInr(item.price) || "Price on request");
+          row.appendChild(priceCell);
+          body.appendChild(row);
+        });
+      }
+      table.append(head, body);
+      tableWrap.appendChild(table);
+      section.appendChild(tableWrap);
+      wrap.appendChild(section);
     });
 
     container.replaceChildren(wrap);
@@ -140,67 +160,12 @@
     const data = await fetchJson("/data/services.json");
     slots.forEach((slot) => {
       const catId = slot.getAttribute("data-pricing-category");
-      if (!data || !Array.isArray(data.items)) {
-        renderFallback(slot, catId);
-        return;
-      }
+      if (!data || !Array.isArray(data.items)) return;
 
       const items = data.items.filter((item) => item.isActive && item.categoryId === catId);
-      if (!items.length) {
-        renderFallback(slot, catId);
-        return;
-      }
+      if (!items.length) return;
 
-      const wrapper = el("div", "pricing-section-body");
-      const groups = groupBySubcategory(items);
-
-      if (groups.length > 1) {
-        const filterRow = el("div", "pricing-subfilter");
-        filterRow.setAttribute("role", "group");
-        filterRow.setAttribute("aria-label", "Filter service subcategories");
-
-        let activeSub = "all";
-        const contentHost = el("div", "pricing-section-groups");
-
-        const updateView = () => {
-          const filtered =
-            activeSub === "all"
-              ? items
-              : items.filter((it) => (it.subcategory || it.sourceCategory) === activeSub);
-          renderSubcategoryGroups(contentHost, filtered);
-        };
-
-        const makeSubBtn = (label, value) => {
-          const btn = el("button", `filter-pill${value === "all" ? " is-active" : ""}`, label);
-          btn.type = "button";
-          btn.setAttribute("aria-pressed", String(value === "all"));
-          btn.addEventListener("click", () => {
-            activeSub = value;
-            filterRow.querySelectorAll(".filter-pill").forEach((b) => {
-              const isCurrent = b === btn;
-              b.classList.toggle("is-active", isCurrent);
-              b.setAttribute("aria-pressed", String(isCurrent));
-            });
-            updateView();
-          });
-          return btn;
-        };
-
-        filterRow.appendChild(makeSubBtn(`All (${items.length})`, "all"));
-        groups.forEach(([subName, subItems]) => {
-          filterRow.appendChild(makeSubBtn(`${subName} (${subItems.length})`, subName));
-        });
-
-        wrapper.appendChild(filterRow);
-        updateView();
-        wrapper.appendChild(contentHost);
-      } else {
-        const contentHost = el("div", "pricing-section-groups");
-        renderSubcategoryGroups(contentHost, items);
-        wrapper.appendChild(contentHost);
-      }
-
-      slot.replaceChildren(wrapper);
+      renderSubcategoryGroups(slot, items);
     });
   }
 
@@ -209,10 +174,7 @@
     if (!slot) return;
 
     const data = await fetchJson("/data/services.json");
-    if (!data || !Array.isArray(data.items) || !Array.isArray(data.categories)) {
-      renderFallback(slot, "Service Pricing");
-      return;
-    }
+    if (!data || !Array.isArray(data.items) || !Array.isArray(data.categories)) return;
 
     const activeItems = data.items.filter((item) => item.isActive);
     const categories = data.categories;
@@ -296,7 +258,7 @@
         bar.appendChild(enquiryLink(cat.name, "", null, null, "Enquire about this category"));
 
         const innerGroups = el("div");
-        renderSubcategoryGroups(innerGroups, catItems);
+        renderSubcategoryGroups(innerGroups, catItems, "h4");
         section.append(bar, innerGroups);
         catBlocks.appendChild(section);
       });
