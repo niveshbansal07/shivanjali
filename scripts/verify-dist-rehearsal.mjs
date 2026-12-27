@@ -272,6 +272,21 @@ function main() {
   for (const item of pkg.items.filter((entry) => entry.isActive)) if (!packageHtml.includes(item.name.replaceAll("&", "&amp;"))) { issues.push(`Package missing from initial production HTML: ${item.name}`); break; }
   for (const item of mem.tiers.filter((entry) => entry.isActive)) if (!membershipHtml.includes(item.name.replaceAll("&", "&amp;"))) { issues.push(`Membership missing from initial production HTML: ${item.name}`); break; }
   const homepageHtml = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
+  const homepageSourceHtml = fs.readFileSync(path.join(PROJECT_ROOT, "index.html"), "utf8");
+  const reviewCardCount = sourceReviews.reviews.filter((entry) => entry.rating > 4.5).slice(0, 30).length * 2;
+  for (const [label, html] of [["source", homepageSourceHtml], ["dist", homepageHtml]]) {
+    if ((html.match(/class="review-card"/g) || []).length !== reviewCardCount) issues.push(`Homepage ${label} HTML does not contain both complete static review groups`);
+  }
+  const simplifiedRoutes = ["services", "ladies-salon", "mens-salon", "makeup", "bridal-makeup", "facial", "skin-treatment", "hair-treatment", "spa-wellness"];
+  for (const route of simplifiedRoutes) {
+    for (const [label, base] of [["source", PROJECT_ROOT], ["dist", DIST_DIR]]) {
+      const file = path.join(base, route, "index.html");
+      if (!fs.existsSync(file)) continue;
+      const html = fs.readFileSync(file, "utf8");
+      if (/Core Areas|The Approach|inner-hero__lead|inner-hero__actions|inner-hero__media/.test(html)) issues.push(`${route}/index.html (${label}): obsolete service introduction remains`);
+      if (route === "services" && /pricing-category-nav/.test(html)) issues.push(`services/index.html (${label}): category strip remains`);
+    }
+  }
   for (const review of sourceReviews.reviews.filter((entry) => entry.rating > 4.5).slice(0, 30)) {
     const escapedExcerpt = review.text.slice(0, Math.min(review.text.length, 80)).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     if (!homepageHtml.includes(escapedExcerpt)) { issues.push(`Review content missing from initial homepage HTML: ${review.name}`); break; }

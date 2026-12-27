@@ -106,45 +106,6 @@ function serviceRows(items, headingTag = "h3", categoryKey = "services") {
   return [...groups].map(([name, rows]) => pricingTable(rows, name, headingTag, categoryKey)).join("");
 }
 
-function sectionRange(html, marker, from = 0) {
-  const markerRe = /<section\b[^>]*>/gi;
-  markerRe.lastIndex = from;
-  let markerMatch;
-  let openStart = -1;
-  while ((markerMatch = markerRe.exec(html))) {
-    if (markerMatch[0].includes(marker)) { openStart = markerMatch.index; break; }
-  }
-  if (openStart < 0) return null;
-  const tokenRe = /<section\b[^>]*>|<\/section\s*>/gi;
-  tokenRe.lastIndex = openStart;
-  let depth = 0;
-  let match;
-  while ((match = tokenRe.exec(html))) {
-    if (/^<section\b/i.test(match[0])) depth += 1;
-    else depth -= 1;
-    if (depth === 0) return { start: openStart, end: tokenRe.lastIndex };
-  }
-  return null;
-}
-
-function simplifyPricingPage(html, isServicesPage = false) {
-  const hero = sectionRange(html, "inner-hero");
-  const pricingMarker = isServicesPage ? 'id="price-catalogue"' : 'id="service-menu"';
-  const price = sectionRange(html, pricingMarker);
-  if (!hero || !price || price.start <= hero.end) return html;
-  html = `${html.slice(0, hero.end)}\n\n${html.slice(price.start)}`;
-  const simplifiedHero = sectionRange(html, "inner-hero");
-  if (simplifiedHero) {
-    let heroMarkup = html.slice(simplifiedHero.start, simplifiedHero.end);
-    heroMarkup = heroMarkup.replace(/<figure\b[^>]*class="[^"]*inner-hero__media[^"]*"[^>]*>[\s\S]*?<\/figure>/i, "");
-    heroMarkup = heroMarkup.replace(/<p\b[^>]*class="[^"]*inner-hero__lead[^"]*"[^>]*>[\s\S]*?<\/p>/i, "");
-    heroMarkup = heroMarkup.replace(/<div\b[^>]*class="[^"]*inner-hero__actions[^"]*"[^>]*>[\s\S]*?<\/div>/i, "");
-    heroMarkup = heroMarkup.replace("inner-hero__grid", "inner-hero__grid inner-hero__grid--pricing");
-    html = `${html.slice(0, simplifiedHero.start)}${heroMarkup}${html.slice(simplifiedHero.end)}`;
-  }
-  return html;
-}
-
 function addServiceOfferStructuredData(html, services, route) {
   const category = services.categories.find((entry) => entry.url === route);
   const items = services.items.filter((item) => item.isActive && (!category || item.categoryId === category.id));
@@ -190,7 +151,6 @@ function generateStaticPricing() {
     const file = path.join(DIST_DIR, dir, "index.html");
     if (!fs.existsSync(file)) continue;
     let html = fs.readFileSync(file, "utf8");
-    if (dir === "services" || categories.some((entry) => entry.url === `/${dir}/`)) html = simplifyPricingPage(html, dir === "services");
     html = html.replace(/<div\s+data-pricing-category="([^"]+)"[^>]*>[\s\S]*?<\/div>/, (_all, category) => `<div data-pricing-category="${category}">${serviceRows(services.items.filter((item) => item.isActive && item.categoryId === category), "h3", category)}</div>`);
     if (dir === "services") {
       const catalogue = categories.map((category) => {
@@ -267,8 +227,7 @@ function generateStaticLocations() {
   }
 }
 
-function generateStaticReviews() {
-  const file = path.join(DIST_DIR, "index.html");
+function generateStaticReviews(file = path.join(DIST_DIR, "index.html")) {
   const json = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "data/reviews.json"), "utf8"));
   const contact = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "data/contact.json"), "utf8"));
   const reviews = json.reviews.filter((review) => review.rating > 4.5).slice(0, 30);
@@ -280,7 +239,8 @@ function generateStaticReviews() {
   };
   const group = `<div class="reviews-track__group">${reviews.map(card).join("")}</div>`;
   let html = fs.readFileSync(file, "utf8");
-  html = html.replace("<div data-reviews-track></div>", `<div class="reviews-track" data-reviews-track>${group}<div class="reviews-track__group" aria-hidden="true" inert>${reviews.map((review) => card(review).replace(/<article class="review-card"/, '<article class="review-card" tabindex="-1"')).join("")}</div></div>`);
+  const generatedTrack = `<!-- GENERATED REVIEWS TRACK START --><div class="reviews-track" data-reviews-track>${group}<div class="reviews-track__group" aria-hidden="true" inert>${reviews.map((review) => card(review).replace(/<article class="review-card"/, '<article class="review-card" tabindex="-1"')).join("")}</div></div><!-- GENERATED REVIEWS TRACK END -->`;
+  html = html.replace(/<!-- GENERATED REVIEWS TRACK START -->[\s\S]*?<!-- GENERATED REVIEWS TRACK END -->/, generatedTrack);
   html = html.replace(/href="https:\/\/www\.google\.com\/maps\/search\/Shivanjali[^\"]+" target="_blank" rel="noopener noreferrer">View More Reviews on Google/, `href="${escapeHtml(contact.googleMapsUrl)}" target="_blank" rel="noopener noreferrer">View More Reviews on Google`);
   fs.writeFileSync(file, html);
 }
@@ -291,6 +251,7 @@ function generateSitemap() {
 }
 
 function main() {
+  generateStaticReviews(path.join(PROJECT_ROOT, "index.html"));
   generateSitemap();
   if (fs.existsSync(DIST_DIR)) {
     fs.rmSync(DIST_DIR, { recursive: true, force: true });
