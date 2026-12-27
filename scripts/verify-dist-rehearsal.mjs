@@ -273,6 +273,9 @@ function main() {
   for (const item of mem.tiers.filter((entry) => entry.isActive)) if (!membershipHtml.includes(item.name.replaceAll("&", "&amp;"))) { issues.push(`Membership missing from initial production HTML: ${item.name}`); break; }
   const homepageHtml = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
   const homepageSourceHtml = fs.readFileSync(path.join(PROJECT_ROOT, "index.html"), "utf8");
+  for (const [label, html] of [["source", homepageSourceHtml], ["dist", homepageHtml]]) {
+    if (/id="why-choose"|04\s*&middot;\s*The Standard|Why Choose Shivanjali Wellness/i.test(html)) issues.push(`Homepage Section 04 remains in ${label} HTML`);
+  }
   const reviewCardCount = sourceReviews.reviews.filter((entry) => entry.rating > 4.5).slice(0, 30).length * 2;
   for (const [label, html] of [["source", homepageSourceHtml], ["dist", homepageHtml]]) {
     if ((html.match(/class="review-card"/g) || []).length !== reviewCardCount) issues.push(`Homepage ${label} HTML does not contain both complete static review groups`);
