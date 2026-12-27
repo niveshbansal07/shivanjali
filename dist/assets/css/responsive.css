@@ -104,7 +104,7 @@
   }
 
   .service-tile--wide .service-tile__media {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 3;
   }
 
   .service-tile--wide .service-tile__body {

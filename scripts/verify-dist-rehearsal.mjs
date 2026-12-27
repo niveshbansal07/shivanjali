@@ -273,6 +273,17 @@ function main() {
   for (const item of mem.tiers.filter((entry) => entry.isActive)) if (!membershipHtml.includes(item.name.replaceAll("&", "&amp;"))) { issues.push(`Membership missing from initial production HTML: ${item.name}`); break; }
   const homepageHtml = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
   const homepageSourceHtml = fs.readFileSync(path.join(PROJECT_ROOT, "index.html"), "utf8");
+  const reviewHeadingIndex = homepageHtml.indexOf('class="section reviews-section"');
+  const treatmentGalleryIndex = homepageHtml.indexOf('id="treatment-gallery-heading"');
+  const salonGalleryIndex = homepageHtml.indexOf('id="salon-gallery-heading"');
+  if (treatmentGalleryIndex < 0 || reviewHeadingIndex < 0 || treatmentGalleryIndex > reviewHeadingIndex) issues.push("Treatment gallery is missing or is not before customer reviews");
+  if (salonGalleryIndex < 0 || reviewHeadingIndex < 0 || salonGalleryIndex < reviewHeadingIndex) issues.push("Salon gallery is missing or is not after customer reviews");
+  if (!homepageHtml.includes('class="photo-marquee__track photo-marquee__track--left-to-right"') || !homepageHtml.includes('class="photo-marquee__track photo-marquee__track--right-to-left"')) issues.push("Homepage image gallery motion directions are missing");
+  const realImagesDir = path.join(DIST_DIR, "assets", "images", "webp", "real");
+  const optimizedRealImages = fs.existsSync(realImagesDir) ? fs.readdirSync(realImagesDir).filter((name) => name.endsWith(".webp")) : [];
+  if (optimizedRealImages.length !== 42) issues.push(`Expected 42 optimized business photos, got ${optimizedRealImages.length}`);
+  if (fs.existsSync(path.join(DIST_DIR, "assets", "images", "Salon")) || fs.existsSync(path.join(DIST_DIR, "assets", "images", "Treatment"))) issues.push("Unoptimized source photo folders were copied into production output");
+  if (/\/assets\/images\/(?:brand-studio-interior|hero-female-portrait|hero-male-portrait|service-ladies-salon|service-mens-salon|service-hair-treatment|service-makeup-editorial|service-bridal-makeup|service-facial-skin|service-spa-wellness)\.(?:jpg|webp)/i.test(homepageHtml)) issues.push("Homepage still references a replaced non-real image asset");
   for (const [label, html] of [["source", homepageSourceHtml], ["dist", homepageHtml]]) {
     if (/id="why-choose"|04\s*&middot;\s*The Standard|Why Choose Shivanjali Wellness/i.test(html)) issues.push(`Homepage Section 04 remains in ${label} HTML`);
   }

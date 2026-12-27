@@ -431,7 +431,7 @@ a:focus-visible {
 }
 
 .experience__img-secondary {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 3;
   max-width: 19rem;
 }
 
@@ -611,7 +611,7 @@ a:focus-visible {
 }
 
 .inner-hero__media--portrait {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 3;
   max-width: 26rem;
   justify-self: center;
   width: 100%;
@@ -627,7 +627,7 @@ a:focus-visible {
 .inner-hero__dual-frame {
   border-radius: var(--radius-lg);
   overflow: hidden;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 3;
   box-shadow: var(--shadow-card);
   background-color: var(--color-bg-surface);
 }

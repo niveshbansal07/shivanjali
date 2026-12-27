@@ -34,6 +34,8 @@ const IGNORED_BASENAMES = new Set([".gitkeep", ".DS_Store", "Thumbs.db"]);
 const TEXT_EXTENSIONS = new Set([".html", ".css", ".js", ".mjs", ".json", ".xml", ".txt"]);
 
 function copyFilteredRecursive(src, dest, stats) {
+  const sourcePath = path.relative(PROJECT_ROOT, src).replace(/\\/g, "/");
+  if (sourcePath === "assets/images/Salon" || sourcePath === "assets/images/Treatment") return;
   const entryStat = fs.statSync(src);
   const name = path.basename(src);
   if (IGNORED_BASENAMES.has(name)) return;

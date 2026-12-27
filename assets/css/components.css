@@ -322,7 +322,7 @@
 
 .service-tile__media {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background-color: var(--color-bg-surface);
 }
@@ -739,6 +739,24 @@
 }
 @media (max-width: 700px) { .review-card { flex-basis: min(82vw, 21rem); } }
 @media (prefers-reduced-motion: reduce) { .reviews-track { animation: none; } }
+
+.photo-marquee { overflow: hidden; padding-block: clamp(2.25rem, 5vw, 4rem); }
+.photo-marquee__heading { margin-bottom: 1.1rem; text-align: center; }
+.photo-marquee__heading .section-title { margin: 0; }
+.photo-marquee__viewport { width: 100%; min-width: 0; overflow: hidden; }
+.photo-marquee__track { display: flex; width: max-content; will-change: transform; }
+.photo-marquee--treatment-gallery .photo-marquee__track { animation: treatment-gallery-drift 105s linear infinite; }
+.photo-marquee--salon-gallery .photo-marquee__track { animation: salon-gallery-drift 105s linear infinite; }
+.photo-marquee__group { display: flex; flex: 0 0 auto; align-items: stretch; gap: 1rem; padding-inline: .5rem; }
+.photo-marquee__slide { flex: 0 0 clamp(13rem, 22vw, 20rem); overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius-lg); background: #f3eef2; box-shadow: var(--shadow-sm); }
+.photo-marquee__slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@keyframes treatment-gallery-drift { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes salon-gallery-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .photo-marquee__track { animation: none !important; will-change: auto; }
+  .photo-marquee__group[aria-hidden="true"] { display: none; }
+  .photo-marquee__viewport { overflow-x: auto; scrollbar-width: thin; }
+}
 
 .location-section__intro { margin-bottom: var(--space-8); }
 .location-section__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(18rem, .8fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: stretch; }
