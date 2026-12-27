@@ -17,7 +17,8 @@
 | Official Favicon & Apple Touch Icon (`64×64` & `180×180` PNG) | Linked across all `14` canonical HTML pages + `404.html` | `Verified` |
 | Vector `.svg` Logo Source | Only raster JPG supplied; optional upgrade if client provides `.svg` | `Requires client approval` (Optional) |
 | Verified Business NAP, 3 Phones, Email, Maps & 4 Social URLs | Matched against `D:\Salon\address.txt` and JSON data | `Verified` |
-| Business Opening Hours & WhatsApp Business Number | Omitted cleanly (not present in verified business inputs) | `Requires client approval` (Optional) |
+| Business Opening Hours | Confirmed by owner and present in the source JSON; production build renders daily hours and LocalBusiness schema | `Implemented Phase 23; verify on production after cutover` |
+| WhatsApp Business Number | Not confirmed; existing telephone fallback remains | `Requires client confirmation` |
 | `171` Services Pricing Imported from `D:\Salon\main.xlsx` | `node scripts/import-pricing.mjs --validate` passes; rendered on `/services/` + `8` category pages | `Verified` |
 | `3` Bridal & Groom Packages + `14` Multi-Sitting Programs | Exact INR pricing & inclusions rendered on `/packages/` | `Verified` |
 | `4` Membership Cards (`Silver`–`Platinum`) + `Giftcards` | Exact verified values from `Salon 3.txt` rendered on `/membership/` | `Verified` |

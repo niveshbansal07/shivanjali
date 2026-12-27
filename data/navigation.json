@@ -7,8 +7,7 @@
     { "label": "Men's Salon", "url": "/mens-salon/" },
     { "label": "Makeup", "url": "/makeup/" },
     { "label": "Spa & Wellness", "url": "/spa-wellness/" },
-    { "label": "Packages", "url": "/packages/" },
-    { "label": "Contact", "url": "/contact/" }
+    { "label": "Packages", "url": "/packages/" }
   ],
   "footerServices": [
     { "label": "All Services", "url": "/services/" },
@@ -25,7 +24,7 @@
     { "label": "About Us", "url": "/about/" },
     { "label": "Packages", "url": "/packages/" },
     { "label": "Membership", "url": "/membership/" },
-    { "label": "Gallery", "url": "/#gallery" },
+    { "label": "Our Story", "url": "/about/" },
     { "label": "Contact Us", "url": "/contact/" }
   ]
 }

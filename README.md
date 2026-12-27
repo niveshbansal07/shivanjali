@@ -46,9 +46,12 @@ website/
 
 Shared components in `/components/` and data in `/data/` are loaded with native browser `fetch()`. Opening HTML files via `file://` is blocked by browser CORS policies, so preview over HTTP:
 
-- **Start local server:** `node scripts/serve.mjs`
+- **Windows:** Double-click `START-WEBSITE.bat`. It starts the dependency-free server if needed and opens the site in your default browser. If this project is already served on port 8080, the launcher reuses it.
+- **Command line:** `node scripts/serve.mjs`
 - **Preview URL:** `http://127.0.0.1:8080/`
 - **Stop local server:** `Ctrl + C`
+
+Do not open `index.html` by double-clicking it. The browser blocks the site's `fetch()` requests to shared components and JSON when pages use the `file://` protocol. Use the HTTP server; it preserves normal browser security and production URL paths.
 
 ## Pricing Validation
 
@@ -59,4 +62,4 @@ Shared components in `/components/` and data in `/data/` are loaded with native 
 
 - Official Shivanjali Wellness logo (for final brand HEX colour extraction in `assets/css/tokens.css`).
 - Master Excel pricing catalogue (services, prices, durations, packages, memberships, offers).
-- Confirmed WhatsApp Business number, opening hours, and photography.
+- Confirmed WhatsApp Business number and permission-cleared current branch photography. Daily opening hours are confirmed in `data/contact.json`.

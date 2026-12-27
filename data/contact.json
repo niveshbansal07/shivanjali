@@ -35,7 +35,18 @@
     "number": null
   },
   "hours": {
-    "status": "PENDING_CONFIRMATION",
-    "schedule": []
+    "status": "CONFIRMED",
+    "timezone": "Asia/Kolkata",
+    "days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "opens": "09:30",
+    "closes": "20:00"
   }
 }

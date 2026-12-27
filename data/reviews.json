@@ -1,0 +1,240 @@
+{
+  "source": "User-supplied Google review copy (Pasted text.txt)",
+  "sourceNotes": "26 selected reviews as supplied, not a live Google feed. Names and visible review wording preserved; interface labels and owner responses excluded. Some source texts are truncated; do not reconstruct missing text. Relative dates are snapshots and should not be shown as current dates. Do not infer an overall business rating or total review count.",
+  "reviews": [
+    {
+      "id": "google-review-01",
+      "name": "Geeta Pattni",
+      "rating": 5,
+      "text": "Had a fantastic experience at Shivanjali Wellness. Just went in for a facial and ended up having a foot massage and a head massage.. was truely very relaxing especially after all the walking. The potli massage was also very good which my mum and brother had.  Would definately recommend. Thank you",
+      "excerptMayBeIncomplete": false,
+      "source": "Google",
+      "relativeDateAsSupplied": "3 weeks ago"
+    },
+    {
+      "id": "google-review-02",
+      "name": "Ashka Trivedi",
+      "rating": 5,
+      "text": "Had a really great experience at Shivanjali Wellness! I got my haircut and hair spa done by Nirmal, and I’m very happy with the service. Nirmal was professional, friendly, and did an excellent job. The haircut was exactly what I wanted, and …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "3 months ago"
+    },
+    {
+      "id": "google-review-03",
+      "name": "Abeer Agarwal",
+      "rating": 5,
+      "text": "The hair spa done by Nirmal was a completely rejuvenating experience. The back massage was so therapeutic. Would recommend his services to everyone out there.",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "4 months ago"
+    },
+    {
+      "id": "google-review-04",
+      "name": "Amirul Rushaidi",
+      "rating": 5,
+      "text": "Hi Im Amirul from Malaysia. Great haircut by Nirmal! Very skilled, friendly, and pays attention to detail. He gave me exactly the style I wanted. Highly recommended!",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "4 months ago"
+    },
+    {
+      "id": "google-review-05",
+      "name": "Jolly Munjpara",
+      "rating": 5,
+      "text": "This parlour is inside the Iscon Club and they have very supportive and friendly staff over there.You can call and book an appointment before 1 day.I went there for my Hair cut.  They are providing all services such as Menicure, pedicure, …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "4 years ago"
+    },
+    {
+      "id": "google-review-06",
+      "name": "Dipta Gohil",
+      "rating": 5,
+      "text": "It was gr8 experience for my hair nenoplastia treatment & result is awesome,  keep continue 👏 …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "a week ago"
+    },
+    {
+      "id": "google-review-07",
+      "name": "priya chaurasiya",
+      "rating": 5,
+      "text": "Fantastic work by Mr.Uday. I love the hair cut and hair spa treatment. Must recommend ☺️",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "a month ago"
+    },
+    {
+      "id": "google-review-08",
+      "name": "Dipti Shah",
+      "rating": 5,
+      "text": "Its was a nice experience i hve done feet massage so relaxed will love to visit again soon 😊 …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "2 months ago"
+    },
+    {
+      "id": "google-review-09",
+      "name": "Charmi Shah",
+      "rating": 5,
+      "text": "Had a refreshing and wonderful experience…. Mithu maam and Sweety maam were really lovely!!! Worth visiting!!",
+      "excerptMayBeIncomplete": false,
+      "source": "Google",
+      "relativeDateAsSupplied": "a month ago"
+    },
+    {
+      "id": "google-review-10",
+      "name": "Vijay Pattni",
+      "rating": 5,
+      "text": "Fantastic services from start to finish. Went in for 1 treatment and ended up going several times with pleasure.\nConsultation was great and all the treatments were handled professionally and …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "9 months ago"
+    },
+    {
+      "id": "google-review-11",
+      "name": "yesha thakkar",
+      "rating": 5,
+      "text": "Such a nice experience. Good hospitality and amazing treatment. Must try it! It is just like Bali wali feeling...",
+      "excerptMayBeIncomplete": false,
+      "source": "Google",
+      "relativeDateAsSupplied": "4 years ago"
+    },
+    {
+      "id": "google-review-12",
+      "name": "Akanksha mishra",
+      "rating": 5,
+      "text": "My visit to *Shivanjali* Hair Salon was a wonderful experience. The team is talented, courteous, and understands exactly what the customer wants. The hygiene and ambiance are excellent, and the haircut was done with perfection. *Special* …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "a year ago"
+    },
+    {
+      "id": "google-review-13",
+      "name": "Nayana Rathod",
+      "rating": 5,
+      "text": "I had a fantastic experience getting my haircut here! Nirmal was extremely professional, friendly, and really took the time to understand what I wanted. The result was even better than i expected. overall service were top-notch. Highly recommended!",
+      "excerptMayBeIncomplete": false,
+      "source": "Google",
+      "relativeDateAsSupplied": "a year ago"
+    },
+    {
+      "id": "google-review-14",
+      "name": "Ambika N",
+      "rating": 5,
+      "text": "I couldn't have been more delighted with my wedding make up.shivanjali wellness amazing & professional. making me feel completely safe by sanitizing everything. …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "a year ago"
+    },
+    {
+      "id": "google-review-15",
+      "name": "Sefra Dsilva",
+      "rating": 5,
+      "text": "I had the most amazing Shivanjali Signature full Body massage and feel completely rejuvenated 🥰. The lady, Miss Heeral did her magic😊, and I am already booking my next appointment. Very glad that such a place of high value service and quality is available in BHavnagar. See you soon on my next appointment ☺️ …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "a year ago"
+    },
+    {
+      "id": "google-review-16",
+      "name": "Abhishek Raol",
+      "rating": 5,
+      "text": "Amazing service, and massage and location. Went for the couples massage for the second time with my wife. For massage and she got her hair done. We go every time we are in Bhavnagar. Highly recommend!",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "a year ago"
+    },
+    {
+      "id": "google-review-17",
+      "name": "Nandini Mulani",
+      "rating": 5,
+      "text": "Always my go-to place for relaxation. The treatments are amazing, but what makes it special is their welcoming nature and kind behaviour. That’s what keeps me coming back every time. 💆🏻‍♀️✨ …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "10 months ago"
+    },
+    {
+      "id": "google-review-18",
+      "name": "astha bhatia",
+      "rating": 5,
+      "text": "I took service of hair Spa  and a hair cut for my son .. Nirmal from the salon is extremely good and efficient. his service in hair spa along with head massage was outstanding . I highly recommend service to be taken from him . it was very …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "a year ago"
+    },
+    {
+      "id": "google-review-19",
+      "name": "Shashi Choudhary",
+      "rating": 5,
+      "text": "Nice palace . From last 5 year i am going regularly shivanjali vlcc . They  have well trained  staff. Thanks to all staff and managment.  Must visit .",
+      "excerptMayBeIncomplete": false,
+      "source": "Google",
+      "relativeDateAsSupplied": "9 years ago"
+    },
+    {
+      "id": "google-review-20",
+      "name": "Riddhi Khan",
+      "rating": 5,
+      "text": "I visited the salon on 21st Feb for my hair cut and it was really a nice experience! I really loved the way tge staff welcomed me and made me feel special.  A very special mention of my hair stylist Nirmal who cut my hair understanding my …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "2 years ago"
+    },
+    {
+      "id": "google-review-21",
+      "name": "shabbir dholiya",
+      "rating": 5,
+      "text": "Yahaka service bohot hi acha hai or staff bhi staff best hai ,thank you so much shivanjali wellness 👍 …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "8 months ago"
+    },
+    {
+      "id": "google-review-22",
+      "name": "Vishu Bha",
+      "rating": 5,
+      "text": "Shivanjali wellness ka staff bohot hi best hai nd yahaki service bhi bohot achi hai ,thank you so much shivanjali 😊 …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "7 months ago"
+    },
+    {
+      "id": "google-review-23",
+      "name": "Rudrarajsinh Chudasama",
+      "rating": 5,
+      "text": "a very great experience at shivanjali wellness hair salon done my haircut and beard by dil rai hair artist a lovely haircut by him i would give a 5 out of 5 to mr Dil Rai and 5 out of 5 to shivanjali",
+      "excerptMayBeIncomplete": false,
+      "source": "Google",
+      "relativeDateAsSupplied": "10 months ago"
+    },
+    {
+      "id": "google-review-24",
+      "name": "Vivek Choudhary",
+      "rating": 5,
+      "text": "Wonderful experience did my hair cut ,facial, pedicure and manicure.\nHygiene , professional and trained staff.",
+      "excerptMayBeIncomplete": false,
+      "source": "Google",
+      "relativeDateAsSupplied": "9 months ago"
+    },
+    {
+      "id": "google-review-25",
+      "name": "Deepak Vagh",
+      "rating": 5,
+      "text": "Really great experience very professionals did my hair skin manicure pedicure hair spa felt totally relaxed after",
+      "excerptMayBeIncomplete": false,
+      "source": "Google",
+      "relativeDateAsSupplied": "9 months ago"
+    },
+    {
+      "id": "google-review-26",
+      "name": "Vishwa Mehta",
+      "rating": 5,
+      "text": "My hairspa was done by Nirmal he's so good for this i enjoyed it and it is very relaxing🤗 …",
+      "excerptMayBeIncomplete": true,
+      "source": "Google",
+      "relativeDateAsSupplied": "7 months ago"
+    }
+  ]
+}

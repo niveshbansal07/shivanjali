@@ -1,0 +1,24 @@
+{
+  "platforms": [
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/shivanjaliwellness/"
+    },
+    {
+      "id": "facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/bestsalonspa/"
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "url": "https://www.youtube.com/channel/UCo_H3VWUHHGss1PzTQkJSCQ"
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "url": "https://x.com/s_spawellness"
+    }
+  ]
+}

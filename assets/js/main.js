@@ -187,103 +187,6 @@
     items.forEach((el) => observer.observe(el));
   }
 
-  function initGalleryLightbox() {
-    const items = Array.from(document.querySelectorAll("[data-gallery-item]"));
-    const modal = document.getElementById("gallery-lightbox");
-    if (!items.length || !modal) return;
-
-    const imgEl = modal.querySelector("[data-lightbox-img]");
-    const webpSource = modal.querySelector("[data-lightbox-webp]");
-    const captionEl = modal.querySelector("[data-lightbox-caption]");
-    const closeEls = modal.querySelectorAll("[data-lightbox-close]");
-    const prevBtn = modal.querySelector("[data-lightbox-prev]");
-    const nextBtn = modal.querySelector("[data-lightbox-next]");
-    const closeBtn = modal.querySelector(".lightbox__close");
-
-    const focusables = [closeBtn, prevBtn, nextBtn].filter(Boolean);
-    const backgroundRegions = [
-      document.querySelector('[data-component="header"]'),
-      document.getElementById("main-content"),
-      document.querySelector('[data-component="footer"]'),
-    ].filter(Boolean);
-
-    let currentIndex = 0;
-    let lastTrigger = null;
-
-    function setBackgroundInert(isInert) {
-      backgroundRegions.forEach((region) => {
-        if ("inert" in region) {
-          region.inert = isInert;
-        }
-        if (isInert) {
-          region.setAttribute("aria-hidden", "true");
-        } else {
-          region.removeAttribute("aria-hidden");
-        }
-      });
-    }
-
-    function showSlide(index) {
-      currentIndex = (index + items.length) % items.length;
-      const item = items[currentIndex];
-      const jpgSrc = item.getAttribute("data-gallery-src") || "";
-      if (webpSource && jpgSrc) {
-        webpSource.srcset = jpgSrc.replace(
-          "/assets/images/",
-          "/assets/images/webp/"
-        ).replace(/\.jpg$/i, ".webp");
-      }
-      imgEl.src = jpgSrc;
-      imgEl.alt = item.getAttribute("data-gallery-alt") || "";
-      captionEl.textContent = item.getAttribute("data-gallery-caption") || "";
-    }
-
-    function openModal(index, trigger) {
-      lastTrigger = trigger;
-      showSlide(index);
-      modal.hidden = false;
-      setBackgroundInert(true);
-      document.body.style.overflow = "hidden";
-      if (closeBtn) closeBtn.focus();
-    }
-
-    function closeModal() {
-      modal.hidden = true;
-      setBackgroundInert(false);
-      if (webpSource) webpSource.removeAttribute("srcset");
-      imgEl.removeAttribute("src");
-      imgEl.alt = "";
-      document.body.style.overflow = "";
-      if (lastTrigger) lastTrigger.focus();
-    }
-
-    items.forEach((item, index) => {
-      item.addEventListener("click", () => openModal(index, item));
-    });
-
-    closeEls.forEach((el) => el.addEventListener("click", closeModal));
-    if (prevBtn) prevBtn.addEventListener("click", () => showSlide(currentIndex - 1));
-    if (nextBtn) nextBtn.addEventListener("click", () => showSlide(currentIndex + 1));
-
-    document.addEventListener("keydown", (event) => {
-      if (modal.hidden) return;
-      if (event.key === "Escape") closeModal();
-      if (event.key === "ArrowLeft") showSlide(currentIndex - 1);
-      if (event.key === "ArrowRight") showSlide(currentIndex + 1);
-      if (event.key === "Tab" && focusables.length > 0) {
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    });
-  }
-
   function initBackToTop() {
     document.addEventListener("click", (event) => {
       const btn = event.target.closest("[data-back-to-top]");
@@ -294,6 +197,33 @@
         behavior: prefersReducedMotion ? "auto" : "smooth",
       });
     });
+  }
+
+  function initReviewCarousel() {
+    const root = document.querySelector("[data-reviews-carousel]");
+    if (!root) return;
+    const track = root.querySelector("[data-reviews-track]");
+    const toggle = root.querySelector("[data-reviews-toggle]");
+    const group = track.querySelector(".reviews-track__group");
+    const setDuration = () => {
+      const pixelsPerSecond = 40;
+      const width = group.getBoundingClientRect().width;
+      if (width > 0) track.style.setProperty("--reviews-duration", `${width / pixelsPerSecond}s`);
+    };
+    setDuration();
+    window.addEventListener("resize", setDuration, { passive: true });
+    const setPaused = (paused) => {
+      track.classList.toggle("reviews-track--paused", paused);
+      toggle.setAttribute("aria-pressed", String(paused));
+      toggle.setAttribute("aria-label", paused ? "Resume automatic customer review movement" : "Pause automatic customer review movement");
+      toggle.innerHTML = `<span aria-hidden="true">${paused ? "▶" : "Ⅱ"}</span><span class="sr-only">${paused ? "Resume" : "Pause"} automatic review movement</span>`;
+    };
+    toggle.addEventListener("click", () => setPaused(toggle.getAttribute("aria-pressed") !== "true"));
+    if (prefersReducedMotion) {
+      setPaused(true);
+      toggle.disabled = true;
+      toggle.setAttribute("aria-label", "Review movement paused by reduced-motion preference");
+    }
   }
 
   function initAll() {
@@ -308,7 +238,7 @@
     initInquiryContext();
     initMailtoComposer();
     initScrollReveal();
-    initGalleryLightbox();
     initBackToTop();
+    initReviewCarousel();
   });
 })();

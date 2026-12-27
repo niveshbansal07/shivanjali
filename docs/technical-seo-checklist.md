@@ -37,7 +37,7 @@ Because shared UI fragments (`header.html`, `footer.html`) load via `fetch()` in
 
 ## 3. Verified `LocalBusiness` / `BeautySalon` JSON-LD Template
 
-Strictly uses **only verified business data** from `data/site.json`, `data/contact.json`, and `data/social.json`. **Opening hours, aggregate ratings, reviews, and geo-coordinates are intentionally omitted** until confirmed by the client.
+Uses business data from `data/site.json`, `data/contact.json`, and `data/social.json`. As of Phase 23, owner-confirmed daily opening hours are generated from `data/contact.json`; aggregate ratings, review markup, and geo-coordinates remain omitted unless verified and appropriate.
 
 ```json
 {

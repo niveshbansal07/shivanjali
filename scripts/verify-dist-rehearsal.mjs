@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
 const DIST_DIR = path.join(PROJECT_ROOT, "dist");
+const CANONICAL_ROUTES = ["/", "/about/", "/services/", "/ladies-salon/", "/mens-salon/", "/makeup/", "/bridal-makeup/", "/facial/", "/skin-treatment/", "/hair-treatment/", "/spa-wellness/", "/packages/", "/membership/", "/contact/"];
+const ORIGIN = "https://shivanjaliwellness.com";
 
 const PRIVATE_ENTRIES = [".git", ".gitignore", "docs", "scripts", "pages", "redirects.json", "README.md"];
 
@@ -61,8 +63,14 @@ function main() {
   const contact = JSON.parse(fs.readFileSync(path.join(DIST_DIR, "data", "contact.json"), "utf8"));
   const site = JSON.parse(fs.readFileSync(path.join(DIST_DIR, "data", "site.json"), "utf8"));
 
-  if (svc.items.length !== 171) issues.push(`Expected 171 services in dist/data/services.json, got ${svc.items.length}`);
-  if (pkg.items.length !== 3) issues.push(`Expected 3 packages in dist/data/packages.json, got ${pkg.items.length}`);
+  const sourceServices = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "data/services.json"), "utf8"));
+  const sourcePackages = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "data/packages.json"), "utf8"));
+  const sourceMemberships = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "data/memberships.json"), "utf8"));
+  const sourceReviews = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "data/reviews.json"), "utf8"));
+  if (svc.items.length !== sourceServices.items.length) issues.push(`Service count mismatch: source ${sourceServices.items.length}, dist ${svc.items.length}`);
+  if (pkg.items.length !== sourcePackages.items.length) issues.push(`Package count mismatch: source ${sourcePackages.items.length}, dist ${pkg.items.length}`);
+  if (mem.tiers.length !== sourceMemberships.tiers.length) issues.push("Membership tier count mismatch between source and dist");
+  if (new Set(svc.items.map((item) => item.id)).size !== svc.items.length) issues.push("Duplicate service IDs found in dist/data/services.json");
   if (mem.tiers.length !== 4 || mem.giftCards.length !== 1) {
     issues.push(`Unexpected memberships counts in dist/data/memberships.json: ${mem.tiers.length} tiers, ${mem.giftCards.length} giftCards`);
   }
@@ -86,6 +94,9 @@ function main() {
 
   const titles = new Set();
   const descriptions = new Set();
+  const canonicalRoutes = new Set();
+  const businessIds = new Set();
+  const linkedRoutes = new Set();
   let inlineStyleCount = 0;
   let inlineExecScriptCount = 0;
   let unsafeBlankLinks = 0;
@@ -123,6 +134,28 @@ function main() {
       }
     }
 
+    for (const [, tag] of html.matchAll(/<img\b([^>]*)>/gi)) {
+      if (!/\balt="[^"]*"/i.test(tag)) issues.push(`${rel}: image is missing alt text`);
+    }
+
+    const headingLevels = [...html.matchAll(/<h([1-6])\b/gi)].map((match) => Number(match[1]));
+    for (let index = 1; index < headingLevels.length; index += 1) {
+      if (headingLevels[index] > headingLevels[index - 1] + 1) {
+        issues.push(`${rel}: heading level skips from H${headingLevels[index - 1]} to H${headingLevels[index]}`);
+        break;
+      }
+    }
+
+    for (const [, rawHref] of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)(?:\?[^"#]*)?(?:#[^"]*)?"/gi)) {
+      let href;
+      try { href = decodeURIComponent(rawHref); } catch { href = rawHref; }
+      const target = href === "/" ? path.join(DIST_DIR, "index.html") : href.endsWith("/")
+        ? path.join(DIST_DIR, href.replace(/^\//, ""), "index.html")
+        : path.join(DIST_DIR, href.replace(/^\//, ""));
+      if (!fs.existsSync(target)) issues.push(`${rel}: broken internal link -> ${rawHref}`);
+      if (CANONICAL_ROUTES.includes(href)) linkedRoutes.add(href);
+    }
+
     // Verify local img/srcset/href references resolve inside dist/
     const assetRefs = [...html.matchAll(/(?:src|srcset)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
     for (const ref of assetRefs) {
@@ -145,7 +178,98 @@ function main() {
       descriptions.add(desc);
       if (!html.includes('href="/assets/images/favicon.png"')) issues.push(`${rel}: missing favicon.png`);
       if (!html.includes('href="/assets/images/apple-touch-icon.png"')) issues.push(`${rel}: missing apple-touch-icon.png`);
+
+      const route = rel === "index.html" ? "/" : `/${rel.replace(/\/index\.html$/, "")}/`;
+      const expectedCanonical = `${ORIGIN}${route}`;
+      const canonical = (html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i) || [])[1] || "";
+      if (canonical !== expectedCanonical) issues.push(`${rel}: canonical mismatch (expected ${expectedCanonical}, got ${canonical || "missing"})`);
+      canonicalRoutes.add(canonical);
+      if (!/<html\b[^>]*\blang="en-IN"/i.test(html)) issues.push(`${rel}: missing lang="en-IN"`);
+      if (!/<meta\s+name="viewport"\s+content="width=device-width,\s*initial-scale=1\.0"/i.test(html)) issues.push(`${rel}: missing mobile viewport`);
+      if (!/<meta\s+name="robots"\s+content="index,\s*follow"/i.test(html)) issues.push(`${rel}: missing index, follow directive`);
+      if (contact.hours?.status === "CONFIRMED" && !html.includes("<strong>Open Daily</strong><br>9:30 AM – 8:00 PM")) {
+        issues.push(`${rel}: confirmed daily hours are missing from initial HTML`);
+      }
+      const ogUrl = (html.match(/<meta\s+property="og:url"\s+content="([^"]+)"/i) || [])[1] || "";
+      const ogImage = (html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i) || [])[1] || "";
+      if (ogUrl !== expectedCanonical) issues.push(`${rel}: Open Graph URL does not match canonical`);
+      if (!ogImage.startsWith(`${ORIGIN}/assets/images/`) || !fs.existsSync(path.join(DIST_DIR, ogImage.slice(ORIGIN.length + 1)))) issues.push(`${rel}: missing or invalid Open Graph image`);
+
+      const ldBlocks = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+      if (!ldBlocks.length) issues.push(`${rel}: missing JSON-LD`);
+      for (const [, json] of ldBlocks) {
+        try {
+          const parsed = JSON.parse(json);
+          const nodes = parsed["@graph"] || [parsed];
+          for (const node of nodes) {
+            if (node["@id"]?.endsWith("#business")) {
+              businessIds.add(node["@id"]);
+              if (node["@id"] === `${ORIGIN}/#business` && contact.hours?.status === "CONFIRMED") {
+                const hoursSpec = (Array.isArray(node.openingHoursSpecification) ? node.openingHoursSpecification : [])
+                  .find((entry) => entry["@type"] === "OpeningHoursSpecification");
+                const schemaDays = Array.isArray(hoursSpec?.dayOfWeek) ? hoursSpec.dayOfWeek : [hoursSpec?.dayOfWeek];
+                const expectedDays = contact.hours.days.map((day) => `https://schema.org/${day}`);
+                if (!hoursSpec || hoursSpec.opens !== contact.hours.opens || hoursSpec.closes !== contact.hours.closes
+                  || expectedDays.some((day) => !schemaDays.includes(day))) {
+                  issues.push(`${rel}: LocalBusiness openingHoursSpecification does not match confirmed contact.json hours`);
+                }
+              }
+            }
+            if (node["@type"] === "WebPage" || node["@type"] === "CollectionPage") {
+              if (node.url !== expectedCanonical) issues.push(`${rel}: JSON-LD page URL does not match canonical`);
+            }
+            if (node.aggregateRating || node.review) issues.push(`${rel}: unverified review/rating structured data found`);
+          }
+        } catch (error) {
+          issues.push(`${rel}: invalid JSON-LD (${error.message})`);
+        }
+      }
     }
+  }
+
+  // Sitemap and robots must describe the same canonical route inventory as the production build.
+  const sitemap = fs.readFileSync(path.join(DIST_DIR, "sitemap.xml"), "utf8");
+  const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)].map((match) => match[1]);
+  const expectedUrls = CANONICAL_ROUTES.map((route) => `${ORIGIN}${route}`);
+  if (sitemapUrls.length !== expectedUrls.length || new Set(sitemapUrls).size !== sitemapUrls.length || expectedUrls.some((url) => !sitemapUrls.includes(url))) {
+    issues.push("Sitemap does not contain each canonical route exactly once");
+  }
+  if (!/^User-agent:\s*\*\s*\r?\nAllow:\s*\/\s*\r?\n\s*\r?\nSitemap:\s*https:\/\/shivanjaliwellness\.com\/sitemap\.xml\s*$/im.test(fs.readFileSync(path.join(DIST_DIR, "robots.txt"), "utf8"))) {
+    issues.push("robots.txt is missing the public allow rule or official sitemap declaration");
+  }
+  if (canonicalRoutes.size !== CANONICAL_ROUTES.length || expectedUrls.some((url) => !canonicalRoutes.has(url))) issues.push("Production canonical URL inventory does not match the 14 routes");
+  const navigation = JSON.parse(fs.readFileSync(path.join(DIST_DIR, "data", "navigation.json"), "utf8"));
+  for (const group of [navigation.primary, navigation.footerServices, navigation.footerCompany]) {
+    for (const item of group || []) if (CANONICAL_ROUTES.includes(item.url)) linkedRoutes.add(item.url);
+  }
+  for (const route of CANONICAL_ROUTES) if (route !== "/" && !linkedRoutes.has(route)) issues.push(`Canonical route has no static internal link: ${route}`);
+  if (businessIds.size !== 1 || !businessIds.has(`${ORIGIN}/#business`)) issues.push("JSON-LD business entity identifiers are inconsistent");
+
+  // Verify generated JSON-backed content is present in initial production HTML.
+  const servicesHtml = fs.readFileSync(path.join(DIST_DIR, "services", "index.html"), "utf8");
+  const packageHtml = fs.readFileSync(path.join(DIST_DIR, "packages", "index.html"), "utf8");
+  const membershipHtml = fs.readFileSync(path.join(DIST_DIR, "membership", "index.html"), "utf8");
+  const activeServices = svc.items.filter((item) => item.isActive);
+  if ((servicesHtml.match(/class="pricing-row__name"/g) || []).length !== activeServices.length) issues.push("Initial services HTML does not contain every active service record");
+  for (const item of activeServices) if (!servicesHtml.includes(item.name.replaceAll("&", "&amp;").replaceAll("'", "&#39;"))) { issues.push(`Service missing from initial production HTML: ${item.name}`); break; }
+  const servicesJsonLd = [...servicesHtml.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)]
+    .map(([, source]) => JSON.parse(source))
+    .flatMap((graph) => graph["@graph"] || [graph])
+    .filter((node) => node["@type"] === "Service");
+  if (servicesJsonLd.length !== activeServices.length) issues.push(`Services page structured data has ${servicesJsonLd.length} Service entries; expected ${activeServices.length}`);
+  for (const item of activeServices) {
+    const node = servicesJsonLd.find((entry) => entry["@id"] === `${ORIGIN}/services/#service-${encodeURIComponent(item.id)}`);
+    const fragment = `pricing-${String(item.id).replace(/[^a-z0-9_-]/gi, "-")}`;
+    if (!servicesHtml.includes(`id="${fragment}"`)) { issues.push(`Service pricing row has no stable fragment: ${item.id}`); break; }
+    if (!node || node.name !== item.name || !node.url?.endsWith(`#${fragment}`)) { issues.push(`Service structured data does not match visible pricing row: ${item.id}`); break; }
+    if (typeof item.price === "number" && (node.offers?.priceCurrency !== "INR" || node.offers?.price !== String(item.price))) { issues.push(`Service Offer price does not match JSON for ${item.id}`); break; }
+  }
+  for (const item of pkg.items.filter((entry) => entry.isActive)) if (!packageHtml.includes(item.name.replaceAll("&", "&amp;"))) { issues.push(`Package missing from initial production HTML: ${item.name}`); break; }
+  for (const item of mem.tiers.filter((entry) => entry.isActive)) if (!membershipHtml.includes(item.name.replaceAll("&", "&amp;"))) { issues.push(`Membership missing from initial production HTML: ${item.name}`); break; }
+  const homepageHtml = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
+  for (const review of sourceReviews.reviews.filter((entry) => entry.rating > 4.5).slice(0, 30)) {
+    const escapedExcerpt = review.text.slice(0, Math.min(review.text.length, 80)).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+    if (!homepageHtml.includes(escapedExcerpt)) { issues.push(`Review content missing from initial homepage HTML: ${review.name}`); break; }
   }
 
   // 5. Security secret/credential grep across dist JS/JSON

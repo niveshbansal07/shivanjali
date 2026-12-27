@@ -1,0 +1,105 @@
+/**
+ * Design Tokens — Shivanjali Wellness
+ *
+ * BRAND PALETTE STATUS: Official logo colors implemented (Phase 03).
+ * TYPOGRAPHY STATUS: Editorial serif + geometric sans pairing implemented (Phase 04).
+ */
+:root {
+  /* Official Logo Brand Palette */
+  --color-brand-purple: #803090;
+  --color-brand-red: #E03830;
+  --color-brand-berry: #C03858;
+  --color-brand-coral: #D03848;
+  --color-white: #FFFFFF;
+
+  /* Derived Semantic Brand States (Hover / Subtle Neutral-Tinted Accents) */
+  --color-brand-purple-dark: #632270;
+  --color-brand-purple-tint: #F7F1F9;
+  --color-brand-primary: var(--color-brand-purple);
+  --color-brand-accent: var(--color-brand-coral);
+  --color-on-brand: var(--color-white);
+
+  /* Official Brand Gradient (Use Selectively for Primary CTAs & Highlights) */
+  --gradient-brand: linear-gradient(
+    90deg,
+    #803090 0%,
+    #C03858 50%,
+    #E03830 100%
+  );
+  --gradient-brand-hover: linear-gradient(
+    90deg,
+    #632270 0%,
+    #C03858 50%,
+    #D03848 100%
+  );
+
+  /* Dominant White & Warm Neutral Backgrounds */
+  --color-bg-primary: var(--color-white);
+  --color-bg-surface: #FAF9F7;
+  --color-bg-surface-alt: #F3F0EC;
+  --color-bg-elevated: var(--color-white);
+
+  /* Readable Charcoal & Neutral Text Hierarchy */
+  --color-text-primary: #1F1E24;
+  --color-text-secondary: #4E4C54;
+  --color-text-muted: #706D75;
+  --color-text-brand: var(--color-brand-purple);
+
+  /* Borders & Focus */
+  --color-border-hairline: #E8E5E1;
+  --color-border-strong: #D2CEC8;
+  --color-border-brand: var(--color-brand-purple);
+  --focus-ring: 0 0 0 3px rgba(128, 48, 144, 0.28);
+
+  /* Button Tokens */
+  --btn-primary-bg: var(--color-brand-purple);
+  --btn-primary-bg-hover: var(--color-brand-purple-dark);
+  --btn-primary-text: var(--color-white);
+  --btn-outline-border: var(--color-brand-purple);
+  --btn-outline-text: var(--color-brand-purple);
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(31, 30, 36, 0.04);
+  --shadow-card: 0 10px 30px rgba(31, 30, 36, 0.06);
+  --shadow-elevated: 0 18px 44px rgba(31, 30, 36, 0.09);
+
+  /* Editorial Typography Pairing */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", Times, serif;
+
+  /* Fluid Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: clamp(1.75rem, 3vw, 2.75rem);
+  --text-3xl: clamp(2.25rem, 4.5vw, 3.75rem);
+  --text-display: clamp(2.85rem, 6.2vw, 5.25rem);
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Layout & Border Radii */
+  --container-max: 80rem;
+  --container-gutter: clamp(1rem, 3vw, 2.5rem);
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Layering */
+  --z-base: 1;
+  --z-header: 20;
+  --z-overlay: 40;
+}

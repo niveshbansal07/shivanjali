@@ -105,4 +105,4 @@ Full hosting-independent checklist in `docs/deployment-checklist.md` (directory-
 
 ## 11. Final Launch-Readiness Verdict
 - **Codebase, SEO Architecture & Responsive UX:** **Ready for Staging & Asset Integration.**
-- **Public Production Cutover:** **Blocked pending client assets (logo, pricing Excel, hours/WhatsApp) and hosting/GSC cutover steps.**
+- **Public Production Cutover:** **Blocked pending hosting/GSC and other launch gates.** Opening hours were confirmed and implemented in Phase 23; WhatsApp Business confirmation remains pending.

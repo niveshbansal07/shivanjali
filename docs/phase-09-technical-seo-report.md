@@ -67,7 +67,7 @@ Standardized `<script type="application/ld+json">` across all 14 pages as a unif
 - **`WebSite`** (`@id: https://shivanjaliwellness.com/#website`): Linked via `publisher` → `#business`.
 - **`WebPage` / `AboutPage` / `CollectionPage` / `ContactPage`** (`@id: <canonical>#webpage`): Linked via `isPartOf` → `#website` and `about` → `#business`.
 - **`BreadcrumbList`** (`@id: <canonical>#breadcrumb`): Present on all 13 inner pages matching visible breadcrumb trails.
-- **Strictly omitted (unverified/pending):** No `openingHoursSpecification`, `geo` coordinates, `aggregateRating`, `review`, `FAQPage`, `priceRange`, `Offer`, or fabricated service prices appear in JSON-LD.
+- **Phase 09 historical state:** opening hours and geo-coordinates were not verified then, so `openingHoursSpecification` and `geo` were omitted; aggregate ratings, review markup and fabricated prices also remained absent. Phase 23 now adds the owner-confirmed daily opening hours from `data/contact.json`; other fields remain omitted unless verified and appropriate.
 
 ---
 

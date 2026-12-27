@@ -4,6 +4,7 @@
  */
 (() => {
   const inrFormatter = new Intl.NumberFormat("en-IN");
+  let contactConfig = null;
 
   function formatInr(amount) {
     if (typeof amount !== "number" || !Number.isFinite(amount)) return "";
@@ -27,6 +28,26 @@
     return node;
   }
 
+  function enquiryLink(name, variant, price, duration, label = "Enquire") {
+    const detail = [variant, duration ? `${duration} minutes` : "", typeof price === "number" ? formatInr(price) : ""].filter(Boolean).join(" — ");
+    const message = `Hello Shivanjali Wellness, I am interested in ${name}${detail ? ` (${detail})` : ""}. Please share available appointment timings.`;
+    const link = el("a", "pricing-enquiry", label);
+    link.setAttribute("aria-label", `Enquire about ${name}${variant ? `, ${variant}` : ""}`);
+    const waNumber = contactConfig?.whatsapp?.number;
+    const normalized = String(waNumber || "").replace(/\D/g, "");
+    if (normalized) {
+      link.href = `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "WhatsApp enquiry";
+    } else {
+      const phone = contactConfig?.phones?.find((item) => item.href)?.href;
+      link.href = phone || "/contact/";
+      if (label === "Enquire") link.textContent = "Call to enquire";
+    }
+    return link;
+  }
+
   function renderFallback(container, topic) {
     const box = el("div", "pricing-fallback");
     const p = el(
@@ -42,6 +63,7 @@
 
   function buildServiceRow(item) {
     const row = el("li", "pricing-row");
+    row.id = `pricing-${String(item.id).replace(/[^a-z0-9_-]/gi, "-")}`;
 
     const info = el("div", "pricing-row__info");
     const titleWrap = el("div", "pricing-row__heading");
@@ -69,8 +91,8 @@
     }
 
     const price = el("div", "pricing-row__price");
-    price.appendChild(el("span", "pricing-row__amount", formatInr(item.price)));
-
+    price.appendChild(el("span", "pricing-row__amount", formatInr(item.price) || "Price on request"));
+    price.appendChild(enquiryLink(item.name, item.variant, item.price, item.durationMinutes));
     row.append(info, price);
     return row;
   }
@@ -220,7 +242,7 @@
     const renderCatalogue = () => {
       const q = query.trim().toLowerCase();
       const filtered = activeItems.filter((item) => {
-        if (selectedCat !== "all" && item.categoryId !== selectedCat) return false;
+        if (!q && selectedCat !== "all" && item.categoryId !== selectedCat) return false;
         if (!q) return true;
         const haystack = [item.name, item.subcategory, item.variant, item.description, item.sourceCategory]
           .filter(Boolean)
@@ -271,6 +293,7 @@
           catLink.href = cat.url;
           bar.appendChild(catLink);
         }
+        bar.appendChild(enquiryLink(cat.name, "", null, null, "Enquire about this category"));
 
         const innerGroups = el("div");
         renderSubcategoryGroups(innerGroups, catItems);
@@ -356,8 +379,8 @@
         });
 
         const footer = el("div", "package-card__footer");
-        const cta = el("a", "btn btn--gradient btn--sm", `Enquire: ${pkg.name}`);
-        cta.href = `/contact/?topic=${encodeURIComponent(pkg.name)}`;
+        const cta = enquiryLink(pkg.name, "Package", pkg.price, pkg.durationMinutes, "Enquire Now");
+        cta.classList.add("btn", "btn--gradient", "btn--sm", "package-enquiry");
         footer.appendChild(cta);
 
         card.append(head, priceRow, listTitle, incList, footer);
@@ -428,12 +451,8 @@
         }
 
         const foot = el("div", "membership-card__footer");
-        const cta = el(
-          "a",
-          tier.price ? "btn btn--outline btn--sm" : "btn btn--gradient btn--sm",
-          `Enquire: ${tier.name.replace(/\*$/, "")}`
-        );
-        cta.href = `/contact/?topic=${encodeURIComponent(`Membership — ${tier.name}`)}`;
+        const cta = enquiryLink(tier.name.replace(/\*$/, ""), "Membership", tier.price, null, `Enquire: ${tier.name.replace(/\*$/, "")}`);
+        cta.classList.add("btn", tier.price ? "btn--outline" : "btn--gradient", "btn--sm");
         foot.appendChild(cta);
 
         card.append(top, detailList, foot);
@@ -475,7 +494,8 @@
     slot.replaceChildren(wrap);
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
+    contactConfig = await fetchJson("/data/contact.json");
     initCategoryPricing();
     initFullCatalogue();
     initPackagesPricing();

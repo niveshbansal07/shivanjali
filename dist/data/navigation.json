@@ -1,0 +1,30 @@
+{
+  "status": "PHASE_07_ALL_14_PAGES_ACTIVE",
+  "primary": [
+    { "label": "About Us", "url": "/about/" },
+    { "label": "Services", "url": "/services/" },
+    { "label": "Ladies Salon", "url": "/ladies-salon/" },
+    { "label": "Men's Salon", "url": "/mens-salon/" },
+    { "label": "Makeup", "url": "/makeup/" },
+    { "label": "Spa & Wellness", "url": "/spa-wellness/" },
+    { "label": "Packages", "url": "/packages/" }
+  ],
+  "footerServices": [
+    { "label": "All Services", "url": "/services/" },
+    { "label": "Ladies Salon", "url": "/ladies-salon/" },
+    { "label": "Men's Salon", "url": "/mens-salon/" },
+    { "label": "Hair Treatments", "url": "/hair-treatment/" },
+    { "label": "Makeup Services", "url": "/makeup/" },
+    { "label": "Bridal Makeup", "url": "/bridal-makeup/" },
+    { "label": "Facial Services", "url": "/facial/" },
+    { "label": "Skin Treatments", "url": "/skin-treatment/" },
+    { "label": "Spa & Wellness", "url": "/spa-wellness/" }
+  ],
+  "footerCompany": [
+    { "label": "About Us", "url": "/about/" },
+    { "label": "Packages", "url": "/packages/" },
+    { "label": "Membership", "url": "/membership/" },
+    { "label": "Our Story", "url": "/about/" },
+    { "label": "Contact Us", "url": "/contact/" }
+  ]
+}
