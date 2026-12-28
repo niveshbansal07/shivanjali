@@ -107,7 +107,9 @@
         && byName.size * variants.length === subItems.length;
       const head = el("thead");
       const headRow = el("tr");
-      headRow.appendChild(makeHeader("Service"));
+      const isBleaching = categoryKey === "ladies-salon" && subName === "Bleaching / De-Tan";
+      if (isBleaching) headRow.appendChild(makeHeader("Sr. No."));
+      headRow.appendChild(makeHeader(isBleaching ? "Service Name" : "Service"));
       if (pivot) variants.forEach((variant) => headRow.appendChild(makeHeader(variant, "pricing-table__price")));
       else {
         if (subItems.some((item) => itemDetails(item))) headRow.appendChild(makeHeader("Details"));
@@ -132,9 +134,10 @@
           body.appendChild(row);
         });
       } else {
-        subItems.forEach((item) => {
+        subItems.forEach((item, index) => {
           const row = el("tr");
           row.id = serviceAnchor(item);
+          if (isBleaching) row.appendChild(el("td", "", index + 1));
           const service = makeHeader(item.name, "", "row");
           if (item.priceNote) service.appendChild(el("small", "pricing-table__note", item.priceNote));
           row.appendChild(service);

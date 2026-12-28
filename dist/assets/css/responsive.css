@@ -14,6 +14,18 @@
   .site-nav[data-open="false"] {
     display: none;
   }
+
+  .site-nav[data-open="true"] {
+    max-height: calc(100vh - 7rem);
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+  }
+
+  .site-nav .site-header__cta {
+    display: inline-flex;
+    min-height: 2.75rem;
+    margin-inline: .25rem;
+  }
 }
 
 @media (min-width: 40rem) {

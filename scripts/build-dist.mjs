@@ -35,7 +35,7 @@ const TEXT_EXTENSIONS = new Set([".html", ".css", ".js", ".mjs", ".json", ".xml"
 
 function copyFilteredRecursive(src, dest, stats) {
   const sourcePath = path.relative(PROJECT_ROOT, src).replace(/\\/g, "/");
-  if (sourcePath === "assets/images/Salon" || sourcePath === "assets/images/Treatment") return;
+  if (["assets/images/Salon", "assets/images/Treatment", "assets/images/New folder"].includes(sourcePath)) return;
   const entryStat = fs.statSync(src);
   const name = path.basename(src);
   if (IGNORED_BASENAMES.has(name)) return;

@@ -17,17 +17,23 @@
 
     if (!navToggle || !navPanel || navToggle.dataset.bound === "true") return;
     navToggle.dataset.bound = "true";
+    const booking = document.querySelector(".site-header__cta");
 
     const closeNav = (restoreFocus = false) => {
       navToggle.setAttribute("aria-expanded", "false");
       navPanel.setAttribute("data-open", "false");
+      if (booking) navToggle.before(booking);
       if (restoreFocus) navToggle.focus();
     };
 
-    navToggle.addEventListener("click", () => {
-      const isExpanded = navToggle.getAttribute("aria-expanded") === "true";
-      navToggle.setAttribute("aria-expanded", String(!isExpanded));
-      navPanel.setAttribute("data-open", String(!isExpanded));
+    navToggle.addEventListener("click", (event) => {
+      if (navToggle.getAttribute("aria-expanded") === "true") return closeNav();
+      navToggle.setAttribute("aria-expanded", "true");
+      navPanel.setAttribute("data-open", "true");
+      if (booking) {
+        navPanel.prepend(booking);
+        if (event.detail === 0) booking.focus();
+      }
     });
 
     navPanel.addEventListener("click", (event) => {

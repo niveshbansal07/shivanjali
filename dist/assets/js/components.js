@@ -264,6 +264,20 @@
     });
   }
 
+  async function loadMapIfMissing() {
+    // The production build already includes the location section.
+    const main = document.querySelector("main");
+    if (!main || main.querySelector(".location-section__map") || !document.querySelector('link[rel="canonical"]')) return;
+    const template = document.createElement("template");
+    template.innerHTML = await fetchText("/components/location-section.html");
+    const map = template.content.querySelector(".location-section__map");
+    if (!map) return;
+    const container = document.createElement("div");
+    container.className = "container section";
+    container.appendChild(map);
+    main.appendChild(container);
+  }
+
   async function initComponents() {
     await hydrateComponentSlots(document);
 
@@ -299,6 +313,7 @@
     bindBreadcrumbs();
 
     document.dispatchEvent(new CustomEvent("components:ready"));
+    loadMapIfMissing().catch((error) => console.warn("Unable to load the location map.", error));
   }
 
   document.addEventListener("DOMContentLoaded", initComponents);
