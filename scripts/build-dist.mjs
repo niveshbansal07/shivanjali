@@ -72,9 +72,16 @@ function serviceFragmentId(item) {
 
 const inr = (value) => typeof value === "number" ? `₹${new Intl.NumberFormat("en-IN").format(value)}` : "Price on request";
 
+function serviceDuration(item) {
+  const duration = item.durationMinutes ? `${item.durationMinutes} min` : item.durationLabel;
+  return duration === item.variant ? "" : duration;
+}
+
 function pricingTable(items, subcategory, headingTag = "h3", categoryKey = "services") {
   const idFor = (item) => serviceFragmentId(item);
-  const labelFor = (item) => [item.variant, item.durationMinutes ? `${item.durationMinutes} min` : item.durationLabel, item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : ""].filter(Boolean).join(" · ");
+  const anchor = `pricing-subcategory-${categoryKey}-${String(subcategory).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${idFor(items[0])}`;
+  items.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+  const labelFor = (item) => [item.variant, serviceDuration(item), !item.priceLabel && item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : ""].filter(Boolean).join(" · ");
   const pivotNames = new Map();
   for (const item of items) {
     if (!item.variant) continue;
@@ -86,15 +93,14 @@ function pricingTable(items, subcategory, headingTag = "h3", categoryKey = "serv
     && [...pivotNames.values()].every((rows) => rows.length === variants.length && new Set(rows.map((row) => row.variant)).size === variants.length)
     && [...pivotNames.keys()].length * variants.length === items.length;
   const rows = pivot
-    ? [...pivotNames].map(([name, options]) => `<tr><th scope="row">${escapeHtml(name)}</th>${variants.map((variant) => { const item = options.find((option) => option.variant === variant); const detail = [item.durationMinutes ? `${item.durationMinutes} min` : item.durationLabel, item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : "", item.priceNote].filter(Boolean).join(" · "); return `<td class="pricing-table__price"><span id="${idFor(item)}">${inr(item.price)}</span>${detail ? `<small class="pricing-table__note">${escapeHtml(detail)}</small>` : ""}</td>`; }).join("")}</tr>`).join("")
+    ? [...pivotNames].map(([name, options]) => `<tr><th scope="row">${escapeHtml(name)}</th>${variants.map((variant) => { const item = options.find((option) => option.variant === variant); const detail = [serviceDuration(item), !item.priceLabel && item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : "", item.priceNote].filter(Boolean).join(" · "); return `<td class="pricing-table__price"><span id="${idFor(item)}">${escapeHtml(item.priceLabel || inr(item.price))}</span>${detail ? `<small class="pricing-table__note">${escapeHtml(detail)}</small>` : ""}</td>`; }).join("")}</tr>`).join("")
     : items.map((item) => {
       const detail = labelFor(item);
-      return `<tr id="${idFor(item)}"><th scope="row">${escapeHtml(item.name)}${item.priceNote ? `<small class="pricing-table__note">${escapeHtml(item.priceNote)}</small>` : ""}</th>${detail ? `<td class="pricing-table__detail">${escapeHtml(detail)}</td>` : ""}<td class="pricing-table__price">${inr(item.price)}</td></tr>`;
+      return `<tr id="${idFor(item)}"><th scope="row">${escapeHtml(item.name)}${item.priceNote ? `<small class="pricing-table__note">${escapeHtml(item.priceNote)}</small>` : ""}</th>${detail ? `<td class="pricing-table__detail">${escapeHtml(detail)}</td>` : ""}<td class="pricing-table__price">${escapeHtml(item.priceLabel || inr(item.price))}</td></tr>`;
     }).join("");
   const headers = pivot
     ? `<th scope="col">Service</th>${variants.map((variant) => `<th scope="col" class="pricing-table__price">${escapeHtml(variant)}</th>`).join("")}`
     : `<th scope="col">Service</th>${items.some((item) => labelFor(item)) ? `<th scope="col">Details</th>` : ""}<th scope="col" class="pricing-table__price">Price</th>`;
-  const anchor = `pricing-subcategory-${categoryKey}-${String(subcategory).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${idFor(items[0])}`;
   return `<section class="pricing-subcategory" id="${anchor}"><${headingTag} class="pricing-subcategory__title">${escapeHtml(subcategory)}</${headingTag}><div class="pricing-table-wrap"><table class="pricing-table"><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
@@ -142,13 +148,21 @@ function addServiceOfferStructuredData(html, services, route) {
   });
 }
 
+function whatsappHref(contact, topic) {
+  const number = String(contact.whatsapp?.number || "").replace(/\D/g, "");
+  if (!number) return contact.phones.find((phone) => phone.href)?.href || "/contact/";
+  const message = topic
+    ? "Hello Shivanjali Wellness, I would like to enquire about " + topic + "."
+    : "Hello Shivanjali Wellness, I would like to book an appointment.";
+  return "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
+}
+
 function generateStaticPricing() {
   const services = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "data/services.json"), "utf8"));
   const packages = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "data/packages.json"), "utf8"));
   const memberships = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "data/memberships.json"), "utf8"));
   const contact = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "data/contact.json"), "utf8"));
   const categories = services.categories || [];
-  const phoneHref = contact.phones.find((phone) => phone.href)?.href || "/contact/";
   for (const dir of PAGE_DIRS) {
     const file = path.join(DIST_DIR, dir, "index.html");
     if (!fs.existsSync(file)) continue;
@@ -158,13 +172,13 @@ function generateStaticPricing() {
       const catalogue = categories.map((category) => {
         const items = services.items.filter((item) => item.isActive && item.categoryId === category.id);
         if (!items.length) return "";
-        return `<section class="pricing-category" id="catalogue-${escapeHtml(category.id)}"><h3 class="pricing-category__title">${escapeHtml(category.name)}</h3>${serviceRows(items, "h4", category.id)}<p class="pricing-category__action"><a class="btn btn--gradient btn--sm" href="${escapeHtml(phoneHref)}">Enquire about ${escapeHtml(category.name)}</a></p></section>`;
+        return `<section class="pricing-category" id="catalogue-${escapeHtml(category.id)}"><h3 class="pricing-category__title">${escapeHtml(category.name)}</h3>${serviceRows(items, "h4", category.id)}<p class="pricing-category__action"><a class="btn btn--gradient btn--sm" href="${escapeHtml(whatsappHref(contact, category.name))}" target="_blank" rel="noopener noreferrer">Enquire about ${escapeHtml(category.name)}</a></p></section>`;
       }).join("");
       html = html.replace(/<div\s+data-pricing-catalogue[^>]*>[\s\S]*?<\/div>/, `<div data-pricing-catalogue>${catalogue}</div>`);
     }
     const category = categories.find((entry) => entry.url === `/${dir}/`);
     if (dir === "services" || category) html = addServiceOfferStructuredData(html, services, dir === "services" ? "/services/" : `/${dir}/`);
-    if (dir === "packages") html = html.replace(/<div\s+data-pricing-packages[^>]*>[\s\S]*?<\/div>/, `<div data-pricing-packages><div class="packages-catalogue">${packages.items.filter((x) => x.isActive).map((x) => `<article class="package-card"><h3 class="package-card__title">${escapeHtml(x.name)}</h3><p class="package-card__price">${inr(x.price)}</p><ul class="package-card__includes">${(x.includedServices || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul><div class="package-card__footer"><a class="pricing-enquiry btn btn--gradient btn--sm package-enquiry" href="${escapeHtml(phoneHref)}">Enquire Now</a></div></article>`).join("")}</div></div>`);
+    if (dir === "packages") html = html.replace(/<div\s+data-pricing-packages[^>]*>[\s\S]*?<\/div>/, `<div data-pricing-packages><div class="packages-catalogue">${packages.items.filter((x) => x.isActive).map((x) => `<article class="package-card"><h3 class="package-card__title">${escapeHtml(x.name)}</h3><p class="package-card__price">${inr(x.price)}</p><ul class="package-card__includes">${(x.includedServices || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul><div class="package-card__footer"><a class="pricing-enquiry btn btn--gradient btn--sm package-enquiry" href="${escapeHtml(whatsappHref(contact, x.name))}" target="_blank" rel="noopener noreferrer">Enquire Now</a></div></article>`).join("")}</div></div>`);
     if (dir === "membership") html = html.replace(/<div\s+data-pricing-memberships[^>]*>[\s\S]*?<\/div>/, `<div data-pricing-memberships><div class="membership-grid">${memberships.tiers.filter((x) => x.isActive).map((x) => `<article class="membership-card"><h3>${escapeHtml(x.name)}</h3><p class="membership-card__price">${escapeHtml(x.priceLabel || inr(x.price))}</p>${x.serviceValue ? `<p>Service value: ${inr(x.serviceValue)}</p>` : ""}${x.validity ? `<p>Validity: ${escapeHtml(x.validity)}</p>` : ""}</article>`).join("")}</div></div>`);
     fs.writeFileSync(file, html);
   }
@@ -195,7 +209,7 @@ function generateStaticLocations() {
   const hours = formattedHours
     ? `<p class="location-section__hours"><strong>Open Daily</strong><br>${escapeHtml(formattedHours)}</p>` : "";
   const whatsapp = contact.whatsapp?.number
-    ? `<a class="btn btn--whatsapp" href="https://wa.me/${String(contact.whatsapp.number).replace(/\D/g, "")}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : "";
+    ? `<a class="btn btn--outline btn--whatsapp" href="https://wa.me/${String(contact.whatsapp.number).replace(/\D/g, "")}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : "";
   const section = template
     .replaceAll("{{ADDRESS}}", escapeHtml(contact.address.full))
     .replaceAll("{{PHONES}}", phoneMarkup)
@@ -208,6 +222,12 @@ function generateStaticLocations() {
     const file = route ? path.join(DIST_DIR, route, "index.html") : path.join(DIST_DIR, "index.html");
     if (!fs.existsSync(file)) continue;
     let html = fs.readFileSync(file, "utf8");
+    if (contact.whatsapp?.number) {
+      html = html.replace(/data-book-appointment href="\/contact\/"/g,
+        () => 'data-book-appointment href="' + escapeHtml(whatsappHref(contact)) + '" target="_blank" rel="noopener noreferrer"');
+      html = html.replace(/href="\/contact\/\?topic=([^"]+)"/g, (_match, topic) =>
+        'href="' + escapeHtml(whatsappHref(contact, decodeURIComponent(topic))) + '" target="_blank" rel="noopener noreferrer"');
+    }
     if (!html.includes('class="location-section"')) html = html.replace("</main>", `${section}\n  </main>`);
     if (hasConfirmedDailyHours) {
       html = html.replace(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i, (_all, source) => {

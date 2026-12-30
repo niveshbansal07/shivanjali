@@ -124,15 +124,14 @@
     });
   }
 
-  function initMailtoComposer() {
-    const composer = document.querySelector("[data-mailto-composer]");
+  function initWhatsAppComposer() {
+    const composer = document.querySelector("[data-whatsapp-composer]");
     if (!composer) return;
 
     const nameInput = composer.querySelector("[data-composer-name]");
     const topicSelect = composer.querySelector("[data-composer-topic]");
     const noteInput = composer.querySelector("[data-composer-note]");
-    const sendLink = composer.querySelector("[data-composer-submit]");
-    const recipient = composer.getAttribute("data-recipient") || "shivanjaliwellness@gmail.com";
+    const message = composer.querySelector('[name="text"]');
 
     const params = new URLSearchParams(window.location.search);
     const urlTopic = params.get("topic");
@@ -143,11 +142,10 @@
       if (match) topicSelect.value = match.value;
     }
 
-    const updateMailto = () => {
+    composer.addEventListener("submit", () => {
       const topic = topicSelect ? topicSelect.value : "General Enquiry";
       const name = nameInput ? nameInput.value.trim() : "";
       const note = noteInput ? noteInput.value.trim() : "";
-      const subject = `Shivanjali Wellness Enquiry — ${topic}`;
       const lines = [
         "Hello Shivanjali Wellness (Iscon Branch),",
         "",
@@ -156,17 +154,8 @@
         note ? `Message: ${note}` : null,
       ].filter((line) => line !== null);
 
-      sendLink.href = `mailto:${recipient}?subject=${encodeURIComponent(
-        subject
-      )}&body=${encodeURIComponent(lines.join("\n"))}`;
-    };
-
-    [nameInput, topicSelect, noteInput].forEach((el) => {
-      if (el) el.addEventListener("input", updateMailto);
-      if (el) el.addEventListener("change", updateMailto);
+      message.value = lines.join("\n");
     });
-
-    updateMailto();
   }
 
   function initScrollReveal() {
@@ -244,7 +233,7 @@
     initAll();
     initServiceFilters();
     initInquiryContext();
-    initMailtoComposer();
+    initWhatsAppComposer();
     initScrollReveal();
     initBackToTop();
     initReviewCarousel();

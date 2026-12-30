@@ -31,8 +31,9 @@
   "email": "shivanjaliwellness@gmail.com",
   "googleMapsUrl": "https://www.google.com/maps/search/Shivanjali+Wellness,+Iscon+The+Fern+Resort+%26+Spa+Near+Sunderawas+Bunglow,+Boltalav+Jewels+Circle+Bhavnagar+364003+Gujarat/@21.751588,72.124754,15z?hl=en-GB",
   "whatsapp": {
-    "status": "PENDING_CONFIRMATION",
-    "number": null
+    "status": "CONFIRMED",
+    "number": "919726849191",
+    "secondaryNumber": "917434905000"
   },
   "hours": {
     "status": "CONFIRMED",

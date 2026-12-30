@@ -573,8 +573,8 @@ function validateExistingJsonFiles() {
       if (!normalizeCategory(item.categoryId)) {
         errors.push(`${label}: invalid categoryId "${item.categoryId}".`);
       }
-      if (item.price === null && item.priceNote) {
-        // Brochure lists a variable or unpriced service. Preserve it without inventing a zero price.
+      if (item.price === null && (item.priceNote || (typeof item.priceLabel === "string" && item.priceLabel.trim()))) {
+        // Variable prices and discount-only offers have no fixed amount.
       } else if (typeof item.price !== "number" || !Number.isFinite(item.price) || item.price <= 0) {
         errors.push(`${label}: invalid numeric price "${item.price}".`);
       }

@@ -177,7 +177,7 @@
       </div>
     </section>
 
-    <!-- Verified Details & Email Enquiry Composer -->
+    <!-- Verified Details & WhatsApp Enquiry -->
     <section class="section" aria-labelledby="branch-details-heading">
       <div class="container contact-section__grid">
         <div>
@@ -198,7 +198,7 @@
 
             <div class="contact-card__row">
               <h3 class="contact-card__label">Telephone</h3>
-              <ul class="contact-card__phones">
+              <ul class="contact-card__phones" data-bind-phones>
                 <li><a href="tel:+919726849191">+91 9726849191</a></li>
                 <li><a href="tel:+917434905000">+91 7434905000</a></li>
                 <li><a href="tel:02786640400">02786640400</a></li>
@@ -234,10 +234,11 @@
         </div>
 
         <div>
-          <p class="section-kicker">02 &middot; Direct Email Enquiry</p>
+          <p class="section-kicker">02 &middot; WhatsApp Enquiry</p>
           <h2 class="section-title">Compose an Enquiry</h2>
 
-          <div class="enquiry-composer enquiry-composer--spaced reveal-on-scroll" data-mailto-composer data-recipient="shivanjaliwellness@gmail.com">
+          <form class="enquiry-composer enquiry-composer--spaced reveal-on-scroll" data-whatsapp-composer action="https://wa.me/919726849191" method="get" target="_blank" rel="noopener noreferrer">
+            <input type="hidden" name="text" value="Hello Shivanjali Wellness, I would like to book an appointment.">
             <div class="field-group">
               <label for="enquiry-name">Your Name</label>
               <input class="field-control" id="enquiry-name" type="text" placeholder="Enter your name" data-composer-name>
@@ -269,12 +270,12 @@
             </div>
 
             <div>
-              <a class="btn btn--gradient" href="mailto:shivanjaliwellness@gmail.com" data-composer-submit>Open Email App to Send</a>
+              <button class="btn btn--gradient" type="submit" data-composer-submit>Continue to WhatsApp</button>
             </div>
             <p class="field-note">
-              Clicking above opens your device&rsquo;s email client pre-addressed to shivanjaliwellness@gmail.com, or call +91 9726849191 directly.
+              Review your message in WhatsApp and tap Send to reach us at +91 9726849191.
             </p>
-          </div>
+          </form>
         </div>
       </div>
     </section>
@@ -313,7 +314,7 @@
         <div class="location-section__actions">
           <a class="btn btn--outline" href="https://www.google.com/maps/search/Shivanjali+Wellness,+Iscon+The+Fern+Resort+%26+Spa+Near+Sunderawas+Bunglow,+Boltalav+Jewels+Circle+Bhavnagar+364003+Gujarat/@21.751588,72.124754,15z?hl=en-GB" target="_blank" rel="noopener noreferrer">Get Directions</a>
           <a class="btn btn--gradient" href="tel:+919726849191">Call Now</a>
-
+          <a class="btn btn--outline btn--whatsapp" href="https://wa.me/919726849191" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </div>
       </div>
     </div>

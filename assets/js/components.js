@@ -114,6 +114,23 @@
       bindText('[data-bind="addressFull"]', contact.address.full);
     }
 
+    const primary = String(contact.whatsapp?.number || "").replace(/\D/g, "");
+    const secondary = String(contact.whatsapp?.secondaryNumber || "").replace(/\D/g, "");
+    if (primary) {
+      const chat = `https://wa.me/${primary}`;
+      const composer = document.querySelector("[data-whatsapp-composer]");
+      if (composer) composer.action = chat;
+      document.querySelectorAll('[data-book-appointment], a[href^="/contact/?topic="]').forEach((link) => {
+        const topic = new URL(link.href).searchParams.get("topic");
+        const message = topic
+          ? `Hello Shivanjali Wellness, I would like to enquire about ${topic}.`
+          : "Hello Shivanjali Wellness, I would like to book an appointment.";
+        link.href = `${chat}?text=${encodeURIComponent(message)}`;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      });
+    }
+
     document.querySelectorAll("[data-bind-phones]").forEach((listEl) => {
       if (!Array.isArray(contact.phones)) return;
       const fragment = document.createDocumentFragment();
@@ -123,6 +140,16 @@
         a.href = phone.href;
         a.textContent = phone.display;
         li.appendChild(a);
+        const number = phone.href.replace(/\D/g, "");
+        if (number && (number === primary || number === secondary)) {
+          const chat = document.createElement("a");
+          chat.href = `https://wa.me/${number}`;
+          chat.target = "_blank";
+          chat.rel = "noopener noreferrer";
+          chat.textContent = "WhatsApp";
+          chat.setAttribute("aria-label", `WhatsApp ${phone.display}`);
+          li.append(" · ", chat);
+        }
         fragment.appendChild(li);
       });
       listEl.replaceChildren(fragment);
@@ -164,9 +191,8 @@
       const link = document.createElement("a");
       link.className = "btn btn--outline whatsapp-cta";
 
-      if (contact.whatsapp && contact.whatsapp.number) {
-        const cleanNumber = contact.whatsapp.number.replace(/[^\d]/g, "");
-        link.href = `https://wa.me/${cleanNumber}`;
+      if (primary) {
+        link.href = `https://wa.me/${primary}`;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = "WhatsApp Inquiry";
@@ -187,6 +213,7 @@
     document.querySelectorAll("[data-bind-social]").forEach((listEl) => {
       const fragment = document.createDocumentFragment();
       social.platforms.forEach((platform) => {
+        if (platform.id === "x" && listEl.closest("footer")) return;
         const li = document.createElement("li");
         const a = document.createElement("a");
         a.href = platform.url;

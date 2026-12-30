@@ -65,8 +65,13 @@
     return `pricing-${String(item.id).replace(/[^a-z0-9_-]/gi, "-")}`;
   }
 
+  function serviceDuration(item) {
+    const duration = item.durationMinutes ? `${item.durationMinutes} min` : item.durationLabel;
+    return duration === item.variant ? "" : duration;
+  }
+
   function itemDetails(item) {
-    return [item.variant, item.durationMinutes ? `${item.durationMinutes} min` : item.durationLabel, item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : ""].filter(Boolean).join(" · ");
+    return [item.variant, serviceDuration(item), !item.priceLabel && item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : ""].filter(Boolean).join(" · ");
   }
 
   function groupBySubcategory(items) {
@@ -95,6 +100,8 @@
         cell.scope = scope;
         return cell;
       };
+      // Sort after setting the section anchor so existing links stay valid.
+      subItems.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
       const variants = [...new Set(subItems.map((item) => item.variant).filter(Boolean))];
       const byName = new Map();
       subItems.forEach((item) => {
@@ -119,10 +126,10 @@
       const body = el("tbody");
       const addPriceCell = (row, item) => {
         const cell = el("td", "pricing-table__price");
-        const amount = el("span", "", formatInr(item.price) || "Price on request");
+        const amount = el("span", "", item.priceLabel || formatInr(item.price) || "Price on request");
         amount.id = serviceAnchor(item);
         cell.appendChild(amount);
-        const detail = [item.durationMinutes ? `${item.durationMinutes} min` : item.durationLabel, item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : "", item.priceNote].filter(Boolean).join(" · ");
+        const detail = [serviceDuration(item), !item.priceLabel && item.priceBasis && item.priceBasis !== "Per service" ? item.priceBasis : "", item.priceNote].filter(Boolean).join(" · ");
         if (detail) cell.appendChild(el("small", "pricing-table__note", detail));
         row.appendChild(cell);
       };
@@ -142,7 +149,7 @@
           if (item.priceNote) service.appendChild(el("small", "pricing-table__note", item.priceNote));
           row.appendChild(service);
           if (subItems.some((entry) => itemDetails(entry))) row.appendChild(el("td", "pricing-table__detail", itemDetails(item) || "—"));
-          const priceCell = el("td", "pricing-table__price", formatInr(item.price) || "Price on request");
+          const priceCell = el("td", "pricing-table__price", item.priceLabel || formatInr(item.price) || "Price on request");
           row.appendChild(priceCell);
           body.appendChild(row);
         });
@@ -439,8 +446,8 @@
           left.appendChild(el("p", "notice-banner__copy", gc.summary));
 
           const right = el("div");
-          const cta = el("a", "btn btn--gradient", "Enquire About Giftcards");
-          cta.href = "/contact/?topic=Giftcards";
+          const cta = enquiryLink(gc.name, null, null, null, "Enquire About Giftcards");
+          cta.className = "btn btn--gradient";
           right.appendChild(cta);
 
           banner.append(left, right);
